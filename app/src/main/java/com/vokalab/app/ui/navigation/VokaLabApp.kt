@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Badge
@@ -28,18 +28,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.vokalab.app.data.repository.SessionState
 import com.vokalab.app.di.AppContainer
 import com.vokalab.app.model.User
 import com.vokalab.app.model.UserRole
+import com.vokalab.app.ui.auth.AuthUiState
 import com.vokalab.app.ui.auth.AuthViewModel
 import com.vokalab.app.ui.auth.LoginScreen
 import com.vokalab.app.ui.auth.RegisterScreen
 import com.vokalab.app.ui.auth.SplashScreen
+import com.vokalab.app.ui.cart.CartScreen
+import com.vokalab.app.ui.cart.CartViewModel
+import com.vokalab.app.ui.cart.OrderViewModel
+import com.vokalab.app.ui.cart.UserOrdersScreen
+import com.vokalab.app.ui.catalog.CatalogScreen
+import com.vokalab.app.ui.catalog.CatalogViewModel
+import com.vokalab.app.ui.catalog.ProductDetailScreen
 import com.vokalab.app.ui.profile.ProfileScreen
 import com.vokalab.app.ui.profile.ProfileViewModel
 
@@ -78,7 +88,7 @@ fun VokaLabApp(container: AppContainer) {
 @Composable
 private fun AuthNavFlow(
     authViewModel: AuthViewModel,
-    uiState: com.vokalab.app.ui.auth.AuthUiState,
+    uiState: AuthUiState,
     sessionNotice: String?
 ) {
     val navController = rememberNavController()
@@ -113,19 +123,37 @@ private fun UserShell(
     container: AppContainer
 ) {
     val navController = rememberNavController()
+
+    val catalogViewModel: CatalogViewModel = viewModel(
+        key = "catalog_${user.uid}",
+        factory = CatalogViewModel.factory(container.productRepository)
+    )
+    val cartViewModel: CartViewModel = viewModel(
+        key = "cart_${user.uid}",
+        factory = CartViewModel.factory(
+            uid = user.uid,
+            cartRepository = container.cartRepository,
+            orderRepository = container.orderRepository,
+            productRepository = container.productRepository
+        )
+    )
+    val orderViewModel: OrderViewModel = viewModel(
+        key = "orders_${user.uid}",
+        factory = OrderViewModel.factory(user.uid, container.orderRepository)
+    )
     val profileViewModel: ProfileViewModel = viewModel(
         key = "profile_${user.uid}",
         factory = ProfileViewModel.factory(container.authRepository)
     )
-    val cartItems by container.cartRepository.observeCart(user.uid)
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val cartBadgeCount = cartItems.sumOf { it.quantity }
+
+    val cartUiState by cartViewModel.uiState.collectAsStateWithLifecycle()
+    val cartBadgeCount = cartUiState.totalItemCount
 
     val tabs = listOf(
         BottomNavTab(Routes.USER_CATALOG, "Mağaza", Icons.Rounded.Storefront),
         BottomNavTab(Routes.USER_TOOLS, "Araçlar", Icons.Rounded.MusicNote),
         BottomNavTab(Routes.USER_CART, "Sepet", Icons.Rounded.ShoppingCart),
-        BottomNavTab(Routes.USER_ORDERS, "Siparişler", Icons.Rounded.ReceiptLong),
+        BottomNavTab(Routes.USER_ORDERS, "Siparişler", Icons.AutoMirrored.Rounded.ReceiptLong),
         BottomNavTab(Routes.USER_PROFILE, "Profil", Icons.Rounded.Person)
     )
 
@@ -133,6 +161,16 @@ private fun UserShell(
     val currentDestination = navBackStackEntry?.destination
     val showBottomBar = tabs.any { tab ->
         currentDestination?.hierarchy?.any { it.route == tab.route } == true
+    }
+
+    fun navigateTopLevel(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
     }
 
     Scaffold(
@@ -143,15 +181,7 @@ private fun UserShell(
                         val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                         NavigationBarItem(
                             selected = selected,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { navigateTopLevel(tab.route) },
                             icon = {
                                 if (tab.route == Routes.USER_CART && cartBadgeCount > 0) {
                                     BadgedBox(badge = { Badge { Text(cartBadgeCount.toString()) } }) {
@@ -173,10 +203,50 @@ private fun UserShell(
             startDestination = Routes.USER_CATALOG,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Routes.USER_CATALOG) { PlaceholderTabScreen("Mağaza Kataloğu") }
+            composable(Routes.USER_CATALOG) {
+                CatalogScreen(
+                    viewModel = catalogViewModel,
+                    cartMessage = cartUiState.message,
+                    onClearCartMessage = cartViewModel::clearMessages,
+                    onProductClick = { productId ->
+                        navController.navigate(Routes.productDetail(productId))
+                    },
+                    onQuickAddToCart = { product ->
+                        cartViewModel.addToCart(product, 1)
+                    }
+                )
+            }
+            composable(
+                route = Routes.USER_PRODUCT_DETAIL,
+                arguments = listOf(navArgument("productId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val productId = backStackEntry.arguments?.getString("productId").orEmpty()
+                ProductDetailScreen(
+                    productId = productId,
+                    productRepository = container.productRepository,
+                    cartMessage = cartUiState.message,
+                    onClearCartMessage = cartViewModel::clearMessages,
+                    onAddToCart = { product, qty ->
+                        cartViewModel.addToCart(product, qty)
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable(Routes.USER_TOOLS) { PlaceholderTabScreen("Müzik Araçları") }
-            composable(Routes.USER_CART) { PlaceholderTabScreen("Sepet") }
-            composable(Routes.USER_ORDERS) { PlaceholderTabScreen("Siparişlerim") }
+            composable(Routes.USER_CART) {
+                CartScreen(
+                    user = user,
+                    viewModel = cartViewModel,
+                    onNavigateToCatalog = { navigateTopLevel(Routes.USER_CATALOG) },
+                    onNavigateToOrders = { navigateTopLevel(Routes.USER_ORDERS) }
+                )
+            }
+            composable(Routes.USER_ORDERS) {
+                UserOrdersScreen(
+                    viewModel = orderViewModel,
+                    onNavigateToCatalog = { navigateTopLevel(Routes.USER_CATALOG) }
+                )
+            }
             composable(Routes.USER_PROFILE) {
                 ProfileScreen(user = user, viewModel = profileViewModel)
             }
@@ -198,7 +268,7 @@ private fun AdminShell(
     val tabs = listOf(
         BottomNavTab(Routes.ADMIN_PRODUCTS, "Ürünler", Icons.Rounded.Inventory2),
         BottomNavTab(Routes.ADMIN_USERS, "Kullanıcılar", Icons.Rounded.Group),
-        BottomNavTab(Routes.ADMIN_ORDERS, "Siparişler", Icons.Rounded.ReceiptLong),
+        BottomNavTab(Routes.ADMIN_ORDERS, "Siparişler", Icons.AutoMirrored.Rounded.ReceiptLong),
         BottomNavTab(Routes.ADMIN_PROFILE, "Profil", Icons.Rounded.Person)
     )
 
