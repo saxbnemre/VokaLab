@@ -52,6 +52,13 @@ import com.vokalab.app.ui.catalog.CatalogViewModel
 import com.vokalab.app.ui.catalog.ProductDetailScreen
 import com.vokalab.app.ui.profile.ProfileScreen
 import com.vokalab.app.ui.profile.ProfileViewModel
+import com.vokalab.app.ui.tools.CurrencyCompareScreen
+import com.vokalab.app.ui.tools.CurrencyCompareViewModel
+import com.vokalab.app.ui.tools.MusicDiscoveryScreen
+import com.vokalab.app.ui.tools.MusicDiscoveryViewModel
+import com.vokalab.app.ui.tools.TapBpmScreen
+import com.vokalab.app.ui.tools.TapBpmViewModel
+import com.vokalab.app.ui.tools.ToolsHubScreen
 
 private data class BottomNavTab(
     val route: String,
@@ -232,7 +239,41 @@ private fun UserShell(
                     onBack = { navController.popBackStack() }
                 )
             }
-            composable(Routes.USER_TOOLS) { PlaceholderTabScreen("Müzik Araçları") }
+            composable(Routes.USER_TOOLS) {
+                ToolsHubScreen(
+                    onOpenTapBpm = { navController.navigate(Routes.USER_TAP_BPM) },
+                    onOpenMusicDiscovery = { navController.navigate(Routes.USER_MUSIC_DISCOVERY) },
+                    onOpenCurrencyCompare = { navController.navigate(Routes.USER_CURRENCY) }
+                )
+            }
+            composable(Routes.USER_TAP_BPM) {
+                val bpmViewModel: TapBpmViewModel = viewModel()
+                TapBpmScreen(
+                    viewModel = bpmViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.USER_MUSIC_DISCOVERY) {
+                val musicViewModel: MusicDiscoveryViewModel = viewModel(
+                    factory = MusicDiscoveryViewModel.factory(container.musicBrainzRepository)
+                )
+                MusicDiscoveryScreen(
+                    viewModel = musicViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.USER_CURRENCY) {
+                val currencyViewModel: CurrencyCompareViewModel = viewModel(
+                    factory = CurrencyCompareViewModel.factory(
+                        currencyRepository = container.currencyRepository,
+                        productRepository = container.productRepository
+                    )
+                )
+                CurrencyCompareScreen(
+                    viewModel = currencyViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable(Routes.USER_CART) {
                 CartScreen(
                     user = user,
