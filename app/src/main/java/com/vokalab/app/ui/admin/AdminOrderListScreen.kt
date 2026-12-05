@@ -19,10 +19,9 @@ import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +49,8 @@ import com.vokalab.app.ui.components.ConfirmActionDialog
 import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioKpiTile
 import com.vokalab.app.ui.theme.StatusError
 import com.vokalab.app.ui.theme.StatusErrorContainer
 import com.vokalab.app.ui.theme.StatusSuccess
@@ -67,6 +69,8 @@ fun AdminOrderListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var orderToReject by remember { mutableStateOf<Order?>(null) }
 
+    val approvedCount = uiState.orders.count { it.status == OrderStatus.APPROVED }
+
     LaunchedEffect(uiState.message, uiState.errorMessage) {
         val text = uiState.errorMessage ?: uiState.message
         if (!text.isNullOrBlank()) {
@@ -77,18 +81,24 @@ fun AdminOrderListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Sipariş Takibi", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = "${uiState.pendingCount} onay bekleyen sipariş",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Sipariş Takibi", style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                text = "ONAY · STOK İADESİ · DURUM",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -97,14 +107,44 @@ fun AdminOrderListScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StudioKpiTile(
+                    label = "Bekleyen",
+                    value = uiState.pendingCount.toString(),
+                    accentColor = if (uiState.pendingCount > 0) StatusWarning else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                StudioKpiTile(
+                    label = "Görüntülenen",
+                    value = uiState.orders.size.toString(),
+                    modifier = Modifier.weight(1f)
+                )
+                StudioKpiTile(
+                    label = "Onaylı",
+                    value = approvedCount.toString(),
+                    accentColor = StatusSuccess,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
                     FilterChip(
                         selected = uiState.selectedStatus == null,
                         onClick = { viewModel.onStatusFilterSelected(null) },
+                        shape = RoundedCornerShape(10.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text("Tümü") }
                     )
                 }
@@ -112,6 +152,11 @@ fun AdminOrderListScreen(
                     FilterChip(
                         selected = uiState.selectedStatus == status,
                         onClick = { viewModel.onStatusFilterSelected(status) },
+                        shape = RoundedCornerShape(10.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text(status.displayName) }
                     )
                 }
@@ -172,11 +217,9 @@ private fun AdminOrderCard(
         OrderStatus.REJECTED -> StatusErrorContainer to StatusError
     }
 
-    Card(
+    StudioCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        cornerRadius = 16.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -189,29 +232,31 @@ private fun AdminOrderCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Sipariş #${order.id.take(6).uppercase()}",
+                        text = "#${order.id.take(6).uppercase()}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontFamily = StudioMonoFont
+                        fontFamily = StudioMonoFont,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${order.userFullName} (${order.userEmail})",
+                        text = "${order.userFullName} · ${order.userEmail}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = Formatters.formatDateTime(order.createdAt),
                         style = MaterialTheme.typography.labelSmall,
+                        fontFamily = StudioMonoFont,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 StatusPill(
-                    text = order.status.displayName,
+                    text = order.status.displayName.uppercase(),
                     containerColor = pillBg,
                     contentColor = pillFg
                 )
             }
 
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             order.items.forEach { item ->
                 Row(
@@ -219,7 +264,7 @@ private fun AdminOrderCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${item.quantity}x ${item.productName}",
+                        text = "${item.quantity}× ${item.productName}",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f)
                     )
@@ -231,7 +276,7 @@ private fun AdminOrderCard(
                 }
             }
 
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             if (order.shippingAddress.isNotBlank()) {
                 Text(
@@ -253,7 +298,7 @@ private fun AdminOrderCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Toplam Tutar", style = MaterialTheme.typography.titleSmall)
+                Text("TOPLAM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = Formatters.formatTry(order.totalTry),
                     style = MaterialTheme.typography.titleMedium,
@@ -271,6 +316,7 @@ private fun AdminOrderCard(
                     OutlinedButton(
                         onClick = onReject,
                         enabled = !isBusy,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -280,6 +326,7 @@ private fun AdminOrderCard(
                     Button(
                         onClick = onApprove,
                         enabled = !isBusy,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))

@@ -1,7 +1,7 @@
 package com.vokalab.app.ui.tools
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,18 +17,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CurrencyExchange
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +36,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioSectionHeader
+import com.vokalab.app.ui.theme.HardwareDisplayAmber
+import com.vokalab.app.ui.theme.HardwareDisplayBg
+import com.vokalab.app.ui.theme.HardwareDisplayBorder
+import com.vokalab.app.ui.theme.HardwareDisplayMint
+import com.vokalab.app.ui.theme.StudioMonoFont
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,18 +53,24 @@ fun ToolsHubScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Müzik ve Stüdyo Araçları", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = "Kayıt ve ekipman seçimi için yardımcı araçlar",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Stüdyo Araçları", style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                text = "TEMPO · KAYIT ARAMA · DÖVİZ KARŞILAŞTIRMA",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         Column(
@@ -68,47 +81,44 @@ fun ToolsHubScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            ToolFeatureCard(
+            StudioSectionHeader(label = "Aktif Modüller", trailing = "3 ARAÇ")
+
+            RackToolCard(
+                moduleCode = "MOD 01 · YEREL",
                 icon = Icons.Rounded.TouchApp,
-                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                iconTint = MaterialTheme.colorScheme.primary,
+                iconTint = HardwareDisplayAmber,
                 title = "Tap BPM — Tempo Ölçer",
-                badge = "Yerel Araç",
-                description = "Ritme göre ekrana dokunarak parçanın temposunu (BPM), vuruş aralığını ve müzikal tempo sınıfını anlık olarak hesapla.",
+                description = "Ritme dokunarak anlık BPM, vuruş aralığı (ms), 4/4 ölçü süresi ve klasik tempo sınıfını ölç.",
                 onClick = onOpenTapBpm
             )
 
-            ToolFeatureCard(
+            RackToolCard(
+                moduleCode = "MOD 02 · MUSICBRAINZ API",
                 icon = Icons.Rounded.LibraryMusic,
-                iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                iconTint = MaterialTheme.colorScheme.secondary,
+                iconTint = HardwareDisplayMint,
                 title = "Müzik Keşfi",
-                badge = "MusicBrainz API",
-                description = "Sanatçı ve kayıt (parça) bilgilerini MusicBrainz veritabanından arayın; albüm, süre, ülke ve tür etiketlerini inceleyin.",
+                description = "Sanatçı ve kayıt veritabanında arama yap; süre, albüm, aktif dönem ve tür etiketlerini incele.",
                 onClick = onOpenMusicDiscovery
             )
 
-            ToolFeatureCard(
+            RackToolCard(
+                moduleCode = "MOD 03 · FRANKFURTER API",
                 icon = Icons.Rounded.CurrencyExchange,
-                iconContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
-                iconTint = MaterialTheme.colorScheme.tertiary,
+                iconTint = MaterialTheme.colorScheme.primary,
                 title = "Kur Karşılaştırma",
-                badge = "Frankfurter API",
-                description = "Güncel döviz kurlarıyla mağaza ekipmanlarının USD, EUR, GBP, CHF ve JPY karşılıklarını görün ve tutar çevirin.",
+                description = "Mağaza ekipmanlarının güncel USD, EUR, GBP, CHF ve JPY karşılıklarını canlı kurlarla gör.",
                 onClick = onOpenCurrencyCompare
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Card(
+            StudioCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                shape = RoundedCornerShape(14.dp)
+                cornerRadius = 12.dp,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
-                    text = "Not: Kur karşılaştırma aracı bilgilendirme amaçlıdır. Mağazadaki tüm siparişler Türk Lirası (TL) üzerinden işlenir.",
+                    text = "Kur karşılaştırma ekranı bilgilendirme amaçlıdır. Tüm mağaza siparişleri Türk Lirası (TL) üzerinden oluşturulur.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(14.dp)
@@ -119,72 +129,70 @@ fun ToolsHubScreen(
 }
 
 @Composable
-private fun ToolFeatureCard(
+private fun RackToolCard(
+    moduleCode: String,
     icon: ImageVector,
-    iconContainerColor: Color,
     iconTint: Color,
     title: String,
-    badge: String,
     description: String,
     onClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    StudioCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 16.dp,
+        onClick = onClick
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(iconContainerColor),
-                contentAlignment = Alignment.Center
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(30.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = badge,
+                    text = moduleCode,
                     style = MaterialTheme.typography.labelSmall,
-                    color = iconTint
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = StudioMonoFont,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(HardwareDisplayBg)
+                        .border(1.dp, HardwareDisplayBorder, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = title, style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }

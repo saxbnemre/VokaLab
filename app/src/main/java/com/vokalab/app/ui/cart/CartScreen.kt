@@ -16,13 +16,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +31,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +48,9 @@ import com.vokalab.app.model.CartItem
 import com.vokalab.app.model.User
 import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.ProductImage
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioInlineAlert
+import com.vokalab.app.ui.components.StudioSectionHeader
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 
@@ -67,11 +68,25 @@ fun CartScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text("Sepetim (${uiState.totalItemCount})")
-                }
-            )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Sepetim", style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                text = "${uiState.totalItemCount} ÜRÜN · TL SİPARİŞ",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = StudioMonoFont,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         Column(
@@ -80,57 +95,26 @@ fun CartScreen(
                 .padding(innerPadding)
         ) {
             if (!uiState.errorMessage.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(
-                        text = uiState.errorMessage.orEmpty(),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
+                StudioInlineAlert(
+                    message = uiState.errorMessage.orEmpty(),
+                    isError = true,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
 
             if (!uiState.message.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    StudioInlineAlert(message = uiState.message.orEmpty(), isError = false)
+                    if (uiState.lastOrderId != null) {
                         Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
                         ) {
-                            Icon(
-                                Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = uiState.message.orEmpty(),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                        if (uiState.lastOrderId != null) {
                             TextButton(onClick = {
                                 viewModel.clearMessages()
                                 onNavigateToOrders()
                             }) {
-                                Text("Siparişlerim")
+                                Text("Siparişlerime Git →")
                             }
                         }
                     }
@@ -162,34 +146,18 @@ fun CartScreen(
                     }
 
                     item {
-                        Card(
+                        StudioCard(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            cornerRadius = 16.dp
                         ) {
                             Column(
                                 modifier = Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("Sipariş Özeti", style = MaterialTheme.typography.titleMedium)
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "Toplam Ürün",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        text = "${uiState.totalItemCount} adet",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-
-                                HorizontalDivider()
+                                StudioSectionHeader(
+                                    label = "Sipariş Özeti",
+                                    trailing = "${uiState.totalItemCount} ADET"
+                                )
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -206,11 +174,7 @@ fun CartScreen(
                                     )
                                 }
 
-                                Text(
-                                    text = "Sipariş tutarı TL cinsinden işlenir ve onaylandığında stoktan düşülür.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
                                 OutlinedTextField(
                                     value = shippingAddress,
@@ -221,6 +185,7 @@ fun CartScreen(
                                     label = { Text("Teslimat Adresi") },
                                     placeholder = { Text("Mahalle, sokak, bina no, ilçe / il") },
                                     minLines = 2,
+                                    shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
@@ -229,14 +194,14 @@ fun CartScreen(
                                     onValueChange = { orderNote = it },
                                     label = { Text("Sipariş Notu (İsteğe bağlı)") },
                                     singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
                                 Button(
-                                    onClick = {
-                                        viewModel.placeOrder(user, shippingAddress, orderNote)
-                                    },
+                                    onClick = { viewModel.placeOrder(user, shippingAddress, orderNote) },
                                     enabled = !uiState.isSubmittingOrder,
+                                    shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(50.dp)
@@ -268,10 +233,9 @@ private fun CartItemRow(
     onDecrement: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Card(
+    StudioCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        cornerRadius = 14.dp
     ) {
         Row(
             modifier = Modifier
@@ -293,6 +257,7 @@ private fun CartItemRow(
                 Text(
                     text = item.productName,
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -325,6 +290,7 @@ private fun CartItemRow(
                             text = item.quantity.toString(),
                             style = MaterialTheme.typography.titleSmall,
                             fontFamily = StudioMonoFont,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 10.dp)
                         )
                         IconButton(

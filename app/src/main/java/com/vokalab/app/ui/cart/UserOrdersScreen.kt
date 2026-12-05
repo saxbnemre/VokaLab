@@ -11,17 +11,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,6 +32,7 @@ import com.vokalab.app.model.OrderStatus
 import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
 import com.vokalab.app.ui.theme.StatusError
 import com.vokalab.app.ui.theme.StatusErrorContainer
 import com.vokalab.app.ui.theme.StatusSuccess
@@ -53,7 +52,25 @@ fun UserOrdersScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Siparişlerim") })
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Siparişlerim", style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                text = "${uiState.orders.size} KAYITLI SİPARİŞ",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = StudioMonoFont,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         when {
@@ -61,7 +78,7 @@ fun UserOrdersScreen(
             uiState.orders.isEmpty() -> EmptyStateView(
                 icon = Icons.AutoMirrored.Rounded.ReceiptLong,
                 title = "Henüz Siparişin Yok",
-                description = "Sepetinden sipariş verdiğinde durumunu buradan canlı olarak takip edebilirsin.",
+                description = "Sepetinden sipariş verdiğinde onay durumunu buradan canlı takip edebilirsin.",
                 actionLabel = "Mağazaya Git",
                 onAction = onNavigateToCatalog,
                 modifier = Modifier.padding(innerPadding)
@@ -91,11 +108,9 @@ private fun UserOrderCard(order: Order) {
         OrderStatus.REJECTED -> StatusErrorContainer to StatusError
     }
 
-    Card(
+    StudioCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        cornerRadius = 16.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -108,9 +123,10 @@ private fun UserOrderCard(order: Order) {
             ) {
                 Column {
                     Text(
-                        text = "Sipariş #${order.id.take(6).uppercase()}",
+                        text = "#${order.id.take(6).uppercase()}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontFamily = StudioMonoFont
+                        fontFamily = StudioMonoFont,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = Formatters.formatDateTime(order.createdAt),
@@ -119,13 +135,13 @@ private fun UserOrderCard(order: Order) {
                     )
                 }
                 StatusPill(
-                    text = order.status.displayName,
+                    text = order.status.displayName.uppercase(),
                     containerColor = pillBg,
                     contentColor = pillFg
                 )
             }
 
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             order.items.forEach { item ->
                 Row(
@@ -133,7 +149,7 @@ private fun UserOrderCard(order: Order) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${item.quantity}x ${item.productName}",
+                        text = "${item.quantity}× ${item.productName}",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f)
                     )
@@ -145,7 +161,7 @@ private fun UserOrderCard(order: Order) {
                 }
             }
 
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             if (order.shippingAddress.isNotBlank()) {
                 Text(
@@ -169,7 +185,7 @@ private fun UserOrderCard(order: Order) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Toplam Tutar", style = MaterialTheme.typography.titleSmall)
+                Text("TOPLAM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = Formatters.formatTry(order.totalTry),
                     style = MaterialTheme.typography.titleMedium,

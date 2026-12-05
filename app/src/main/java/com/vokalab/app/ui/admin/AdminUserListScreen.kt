@@ -26,8 +26,6 @@ import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -35,12 +33,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +59,8 @@ import com.vokalab.app.ui.components.ConfirmActionDialog
 import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioKpiTile
 import com.vokalab.app.ui.theme.StatusError
 import com.vokalab.app.ui.theme.StatusErrorContainer
 import com.vokalab.app.ui.theme.StatusSuccess
@@ -75,6 +77,9 @@ fun AdminUserListScreen(
     var userToEdit by remember { mutableStateOf<User?>(null) }
     var userToDelete by remember { mutableStateOf<User?>(null) }
 
+    val activeCount = uiState.users.count { it.isActive }
+    val frozenCount = uiState.users.count { !it.isActive }
+
     LaunchedEffect(uiState.message, uiState.errorMessage) {
         val text = uiState.errorMessage ?: uiState.message
         if (!text.isNullOrBlank()) {
@@ -85,28 +90,34 @@ fun AdminUserListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Kullanıcı Yönetimi", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = "Toplam ${uiState.totalCount} kullanıcı",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Kullanıcı Yönetimi", style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                text = "ROL · DONDURMA · HESAP KONTROLÜ",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    actions = {
+                        TextButton(
+                            onClick = viewModel::seedSampleUsers,
+                            enabled = !uiState.isBusy
+                        ) {
+                            Icon(Icons.Rounded.GroupAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Örnek Yükle")
+                        }
                     }
-                },
-                actions = {
-                    TextButton(
-                        onClick = viewModel::seedSampleUsers,
-                        enabled = !uiState.isBusy
-                    ) {
-                        Icon(Icons.Rounded.GroupAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Örnek Yükle")
-                    }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -115,6 +126,31 @@ fun AdminUserListScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StudioKpiTile(
+                    label = "Toplam",
+                    value = uiState.totalCount.toString(),
+                    modifier = Modifier.weight(1f)
+                )
+                StudioKpiTile(
+                    label = "Aktif",
+                    value = activeCount.toString(),
+                    accentColor = StatusSuccess,
+                    modifier = Modifier.weight(1f)
+                )
+                StudioKpiTile(
+                    label = "Pasif",
+                    value = frozenCount.toString(),
+                    accentColor = if (frozenCount > 0) StatusError else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             OutlinedTextField(
                 value = uiState.searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
@@ -128,10 +164,15 @@ fun AdminUserListScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = 2.dp)
             )
 
             when {
@@ -139,7 +180,7 @@ fun AdminUserListScreen(
                 uiState.users.isEmpty() -> EmptyStateView(
                     icon = Icons.Rounded.Group,
                     title = "Kullanıcı Bulunamadı",
-                    description = "Henüz kayıtlı kullanıcı yoksa üstteki 'Örnek Yükle' ile 10 örnek kullanıcı kaydı oluşturabilirsiniz."
+                    description = "Üstteki 'Örnek Yükle' ile 10 örnek kullanıcı kaydı oluşturabilirsiniz."
                 )
                 else -> {
                     LazyColumn(
@@ -196,11 +237,9 @@ private fun AdminUserCard(
     onToggleFreeze: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Card(
+    StudioCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        cornerRadius = 16.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -222,7 +261,7 @@ private fun AdminUserCard(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     StatusPill(
-                        text = user.role.displayName,
+                        text = user.role.displayName.uppercase(),
                         containerColor = if (user.role == UserRole.ADMIN) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
@@ -232,10 +271,11 @@ private fun AdminUserCard(
                             MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSecondaryContainer
-                        }
+                        },
+                        showDot = false
                     )
                     StatusPill(
-                        text = if (user.isActive) "Aktif" else "Dondurulmuş",
+                        text = if (user.isActive) "AKTİF" else "PASİF",
                         containerColor = if (user.isActive) StatusSuccessContainer else StatusErrorContainer,
                         contentColor = if (user.isActive) StatusSuccess else StatusError
                     )
@@ -243,7 +283,7 @@ private fun AdminUserCard(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Spacer(modifier = Modifier.height(6.dp))
 
             Row(
@@ -294,6 +334,7 @@ private fun EditUserDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(18.dp),
         title = { Text("Kullanıcı Bilgilerini Güncelle") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -302,6 +343,7 @@ private fun EditUserDialog(
                     onValueChange = { firstName = it },
                     label = { Text("Ad") },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -310,6 +352,7 @@ private fun EditUserDialog(
                     onValueChange = { lastName = it },
                     label = { Text("Soyad") },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -318,6 +361,7 @@ private fun EditUserDialog(
                     onValueChange = { email = it },
                     label = { Text("E-posta") },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -334,7 +378,10 @@ private fun EditUserDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(firstName, lastName, email, role) }) {
+            Button(
+                shape = RoundedCornerShape(10.dp),
+                onClick = { onSave(firstName, lastName, email, role) }
+            ) {
                 Text("Kaydet")
             }
         },

@@ -1,6 +1,7 @@
 package com.vokalab.app.ui.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,19 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.LockReset
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +50,13 @@ import com.vokalab.app.model.User
 import com.vokalab.app.model.UserRole
 import com.vokalab.app.ui.components.ConfirmActionDialog
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioInlineAlert
+import com.vokalab.app.ui.components.StudioSectionHeader
+import com.vokalab.app.ui.theme.HardwareDisplayAmber
+import com.vokalab.app.ui.theme.HardwareDisplayBg
+import com.vokalab.app.ui.theme.HardwareDisplayBorder
+import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,13 +86,27 @@ fun ProfileScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        if (user.role == UserRole.ADMIN) "Yönetici Profili" else "Profil ve Hesap Ayarları"
-                    )
-                }
-            )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text(
+                                text = if (user.role == UserRole.ADMIN) "Yönetici Profili" else "Hesabım",
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                            Text(
+                                text = "KİMLİK · GÜVENLİK · OTURUM",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         Column(
@@ -96,72 +114,47 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (!uiState.errorMessage.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(
-                        text = uiState.errorMessage.orEmpty(),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
-                    )
-                }
+                StudioInlineAlert(message = uiState.errorMessage.orEmpty(), isError = true)
             }
 
             if (!uiState.successMessage.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                ) {
-                    Text(
-                        text = uiState.successMessage.orEmpty(),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
-                    )
-                }
+                StudioInlineAlert(message = uiState.successMessage.orEmpty(), isError = false)
             }
 
-            // Profil Özeti Kartı
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
+            // Profil Özeti
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(18.dp),
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(HardwareDisplayBg)
+                            .border(1.dp, HardwareDisplayBorder, RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = initials,
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontFamily = StudioMonoFont,
+                            color = HardwareDisplayAmber,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = user.fullName,
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Text(text = user.fullName, style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = user.email,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -170,7 +163,7 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             StatusPill(
-                                text = user.role.displayName,
+                                text = user.role.displayName.uppercase(),
                                 containerColor = if (user.role == UserRole.ADMIN) {
                                     MaterialTheme.colorScheme.primaryContainer
                                 } else {
@@ -183,8 +176,9 @@ fun ProfileScreen(
                                 }
                             )
                             Text(
-                                text = "Üyelik: ${Formatters.formatDateTime(user.createdAt)}",
+                                text = Formatters.formatDateTime(user.createdAt),
                                 style = MaterialTheme.typography.labelSmall,
+                                fontFamily = StudioMonoFont,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -193,45 +187,44 @@ fun ProfileScreen(
             }
 
             // Ad ve Soyad Güncelleme
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Kişisel Bilgiler", style = MaterialTheme.typography.titleMedium)
+                    StudioSectionHeader(label = "01 · Kişisel Bilgiler")
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = firstName,
+                            onValueChange = {
+                                firstName = it
+                                viewModel.clearMessages()
+                            },
+                            label = { Text("Ad") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = lastName,
+                            onValueChange = {
+                                lastName = it
+                                viewModel.clearMessages()
+                            },
+                            label = { Text("Soyad") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                            modifier = Modifier.weight(1f)
+                        )
                     }
 
-                    OutlinedTextField(
-                        value = firstName,
-                        onValueChange = {
-                            firstName = it
-                            viewModel.clearMessages()
-                        },
-                        label = { Text("Ad") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = lastName,
-                        onValueChange = {
-                            lastName = it
-                            viewModel.clearMessages()
-                        },
-                        label = { Text("Soyad") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                        modifier = Modifier.fillMaxWidth()
-                    )
                     Button(
                         onClick = { viewModel.updateFullName(user.uid, firstName, lastName) },
                         enabled = !uiState.isLoading,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Ad Soyad Güncelle")
@@ -240,21 +233,14 @@ fun ProfileScreen(
             }
 
             // E-posta Değiştirme
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Email, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("E-posta Adresini Değiştir", style = MaterialTheme.typography.titleMedium)
-                    }
+                    StudioSectionHeader(label = "02 · E-posta Değişikliği", trailing = "DOĞRULAMALI")
                     Text(
-                        text = "Güvenlik nedeniyle mevcut şifrenizi doğruladıktan sonra yeni e-posta adresinize onay bağlantısı gönderilir.",
+                        text = "Mevcut şifrenizi doğruladıktan sonra yeni e-posta adresine onay bağlantısı gönderilir.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -266,6 +252,7 @@ fun ProfileScreen(
                         },
                         label = { Text("Yeni E-posta Adresi") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -277,6 +264,7 @@ fun ProfileScreen(
                         },
                         label = { Text("Mevcut Şifreniz") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth()
@@ -287,27 +275,21 @@ fun ProfileScreen(
                             emailCurrentPassword = ""
                         },
                         enabled = !uiState.isLoading,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Doğrulama Gönder ve E-postayı Değiştir")
+                        Text("Doğrulama Gönder ve Değiştir")
                     }
                 }
             }
 
             // Şifre Güncelleme ve Şifre Sıfırlama
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.LockReset, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Şifre ve Güvenlik", style = MaterialTheme.typography.titleMedium)
-                    }
+                    StudioSectionHeader(label = "03 · Şifre ve Güvenlik")
                     OutlinedTextField(
                         value = passCurrent,
                         onValueChange = {
@@ -316,6 +298,7 @@ fun ProfileScreen(
                         },
                         label = { Text("Mevcut Şifre") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -327,6 +310,7 @@ fun ProfileScreen(
                         },
                         label = { Text("Yeni Şifre (en az 6 karakter)") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -338,6 +322,7 @@ fun ProfileScreen(
                         },
                         label = { Text("Yeni Şifre Tekrarı") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -349,16 +334,18 @@ fun ProfileScreen(
                             passConfirm = ""
                         },
                         enabled = !uiState.isLoading,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Şifreyi Güncelle")
                     }
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
                     OutlinedButton(
                         onClick = { viewModel.sendPasswordResetEmail(user.email) },
                         enabled = !uiState.isLoading,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("E-posta ile Şifre Sıfırlama Bağlantısı Gönder")
@@ -366,20 +353,19 @@ fun ProfileScreen(
                 }
             }
 
-            // Oturum ve Pasifleştirme İşlemleri
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
+            // Oturum ve Pasifleştirme
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    StudioSectionHeader(label = "04 · Oturum İşlemleri")
                     OutlinedButton(
                         onClick = { viewModel.logout() },
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Oturumu Kapat")
                     }
@@ -388,13 +374,14 @@ fun ProfileScreen(
                         Button(
                             onClick = { showDeactivateDialog = true },
                             enabled = !uiState.isLoading,
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
                             ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Rounded.Block, contentDescription = null)
+                            Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Üyeliğimi Pasifleştir")
                         }
@@ -402,7 +389,7 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 

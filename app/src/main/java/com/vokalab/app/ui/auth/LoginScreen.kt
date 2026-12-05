@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,8 +21,6 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +41,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioInlineAlert
+import com.vokalab.app.ui.components.StudioSectionHeader
 import com.vokalab.app.ui.components.VokaLabBrandHeader
 
 @Composable
@@ -68,61 +70,33 @@ fun LoginScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(horizontal = 24.dp, vertical = 36.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 24.dp, vertical = 40.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            VokaLabBrandHeader(subtitle = "Ev Stüdyosu Ekipmanları ve Müzik Araçları")
+            VokaLabBrandHeader(
+                subtitle = "Vokal & Ev Stüdyosu Ekipmanları • Müzik Araçları",
+                centered = false
+            )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             val bannerError = uiState.errorMessage ?: sessionNotice
             if (!bannerError.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = bannerError,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
-                    )
-                }
+                StudioInlineAlert(message = bannerError, isError = true)
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
             if (!uiState.infoMessage.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
-                ) {
-                    Text(
-                        text = uiState.infoMessage,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(14.dp)
-                    )
-                }
+                StudioInlineAlert(message = uiState.infoMessage, isError = false)
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
-            Card(
+            StudioCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                cornerRadius = 18.dp
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = "Hesabına Giriş Yap",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    StudioSectionHeader(label = "Oturum Aç", trailing = "ÜYE GİRİŞİ")
                     Spacer(modifier = Modifier.height(16.dp))
 
                     OutlinedTextField(
@@ -134,6 +108,7 @@ fun LoginScreen(
                         label = { Text("E-posta Adresi") },
                         leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next
@@ -161,6 +136,7 @@ fun LoginScreen(
                         },
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done
@@ -182,11 +158,12 @@ fun LoginScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Button(
                         onClick = { onLogin(email, password) },
                         enabled = !uiState.isLoading,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
@@ -204,9 +181,10 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
@@ -228,11 +206,12 @@ fun LoginScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
+            shape = RoundedCornerShape(18.dp),
             title = { Text("Şifre Sıfırlama") },
             text = {
                 Column {
                     Text(
-                        text = "Kayıtlı e-posta adresini gir. Firebase üzerinden güvenli şifre sıfırlama bağlantısı göndereceğiz.",
+                        text = "Kayıtlı e-posta adresini gir. Güvenli şifre sıfırlama bağlantısı gönderilecektir.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -241,6 +220,7 @@ fun LoginScreen(
                         onValueChange = { resetEmail = it },
                         label = { Text("E-posta") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -248,6 +228,7 @@ fun LoginScreen(
             },
             confirmButton = {
                 Button(
+                    shape = RoundedCornerShape(10.dp),
                     onClick = {
                         showResetDialog = false
                         onForgotPassword(resetEmail)
@@ -258,7 +239,7 @@ fun LoginScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text("İptal")
+                    Text("Vazgeç")
                 }
             }
         )

@@ -1,6 +1,5 @@
 package com.vokalab.app.ui.tools
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,13 +25,13 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -40,6 +39,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +57,8 @@ import com.vokalab.app.model.MbRecording
 import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioInlineAlert
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 
@@ -80,23 +82,29 @@ fun MusicDiscoveryScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Müzik Keşfi", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = "MusicBrainz Web API (1 istek / sn)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Müzik Keşfi", style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                text = "MUSICBRAINZ WEB API · 1 İSTEK / SN",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
+                        }
                     }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
-                    }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         Column(
@@ -108,7 +116,7 @@ fun MusicDiscoveryScreen(
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
+                    .padding(vertical = 10.dp)
             ) {
                 MusicSearchType.entries.forEachIndexed { index, type ->
                     SegmentedButton(
@@ -143,7 +151,12 @@ fun MusicDiscoveryScreen(
                     },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { viewModel.search() }),
                     modifier = Modifier.weight(1f)
@@ -151,7 +164,9 @@ fun MusicDiscoveryScreen(
 
                 Button(
                     onClick = { viewModel.search() },
-                    enabled = !uiState.isLoading
+                    enabled = !uiState.isLoading,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.height(54.dp)
                 ) {
                     Text("Ara")
                 }
@@ -164,36 +179,18 @@ fun MusicDiscoveryScreen(
                 items(quickSuggestions) { term ->
                     AssistChip(
                         onClick = { viewModel.search(term) },
+                        shape = RoundedCornerShape(10.dp),
                         label = { Text(term) }
                     )
                 }
             }
 
             if (!uiState.errorMessage.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = uiState.errorMessage.orEmpty(),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = { viewModel.search() }) {
-                            Text("Tekrar Dene")
-                        }
-                    }
-                }
+                StudioInlineAlert(
+                    message = uiState.errorMessage.orEmpty(),
+                    isError = true,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
             }
 
             when {
@@ -205,7 +202,7 @@ fun MusicDiscoveryScreen(
                         Icons.Rounded.LibraryMusic
                     },
                     title = "Sanatçı veya Kayıt Ara",
-                    description = "Yukarıdaki arama çubuğunu kullanarak veya hazır önerilerden birine dokunarak MusicBrainz veritabanını sorgulayabilirsin."
+                    description = "Arama çubuğundan veya hazır önerilerden MusicBrainz kataloğunu sorgulayabilirsin."
                 )
                 uiState.searchType == MusicSearchType.ARTIST && uiState.artists.isEmpty() -> EmptyStateView(
                     icon = Icons.Rounded.PersonSearch,
@@ -253,6 +250,7 @@ fun MusicDiscoveryScreen(
         val topTags = artist.tags.sortedByDescending { it.count }.take(6).map { it.name }
         AlertDialog(
             onDismissRequest = { selectedArtist = null },
+            shape = RoundedCornerShape(18.dp),
             title = { Text(artist.name) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -269,10 +267,7 @@ fun MusicDiscoveryScreen(
                         .ifBlank { "Bilinmiyor" }
                     Text("Dönem: $span", style = MaterialTheme.typography.bodySmall)
                     if (topTags.isNotEmpty()) {
-                        Text(
-                            "Etiketler: ${topTags.joinToString(", ")}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        Text("Etiketler: ${topTags.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
                     }
                     Text(
                         "MBID: ${artist.id}",
@@ -291,6 +286,7 @@ fun MusicDiscoveryScreen(
     selectedRecording?.let { recording ->
         AlertDialog(
             onDismissRequest = { selectedRecording = null },
+            shape = RoundedCornerShape(18.dp),
             title = { Text(recording.title) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -305,10 +301,7 @@ fun MusicDiscoveryScreen(
                     }
                     val releaseNames = recording.releases.map { it.title }.distinct().take(4)
                     if (releaseNames.isNotEmpty()) {
-                        Text(
-                            "Albümler / Yayınlar: ${releaseNames.joinToString(", ")}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        Text("Albümler: ${releaseNames.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
                     }
                     Text(
                         "MBID: ${recording.id}",
@@ -334,12 +327,10 @@ private fun ArtistResultCard(
         artist.tags.sortedByDescending { it.count }.take(3).map { it.name }
     }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    StudioCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 14.dp,
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -360,9 +351,10 @@ private fun ArtistResultCard(
                 if (!artist.type.isNullOrBlank()) {
                     Spacer(modifier = Modifier.width(8.dp))
                     StatusPill(
-                        text = artist.type,
+                        text = artist.type.uppercase(),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        showDot = false
                     )
                 }
             }
@@ -381,14 +373,15 @@ private fun ArtistResultCard(
                 val region = artist.area?.name ?: artist.country
                 if (!region.isNullOrBlank()) {
                     Text(
-                        text = region,
+                        text = region.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
+                        fontFamily = StudioMonoFont,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
                 if (topTags.isNotEmpty()) {
                     Text(
-                        text = topTags.joinToString(" • "),
+                        text = topTags.joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -405,12 +398,10 @@ private fun RecordingResultCard(
     recording: MbRecording,
     onClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    StudioCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 14.dp,
+        onClick = onClick
     ) {
         Row(
             modifier = Modifier
@@ -420,7 +411,7 @@ private fun RecordingResultCard(
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
                     text = recording.title,
@@ -430,15 +421,16 @@ private fun RecordingResultCard(
                 )
                 Text(
                     text = recording.primaryArtistName,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 val albumInfo = listOfNotNull(
                     recording.primaryReleaseTitle,
                     recording.firstReleaseDate
-                ).joinToString(" • ")
+                ).joinToString(" · ")
                 if (albumInfo.isNotBlank()) {
                     Text(
                         text = albumInfo,
@@ -450,14 +442,14 @@ private fun RecordingResultCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Text(
                 text = Formatters.formatDurationMs(recording.length),
                 style = MaterialTheme.typography.titleSmall,
                 fontFamily = StudioMonoFont,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

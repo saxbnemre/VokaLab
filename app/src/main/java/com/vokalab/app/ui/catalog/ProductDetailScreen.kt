@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,8 +25,6 @@ import androidx.compose.material.icons.rounded.AddShoppingCart
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,6 +36,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,6 +55,9 @@ import com.vokalab.app.model.Product
 import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.ProductImage
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioSectionHeader
+import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.StatusError
 import com.vokalab.app.ui.theme.StatusErrorContainer
 import com.vokalab.app.ui.theme.StatusSuccess
@@ -94,52 +96,60 @@ fun ProductDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Ürün Detayı") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = { Text("Ekipman Detayı") },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
+                        }
                     }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             val current = product
             if (current != null) {
-                Surface(
-                    tonalElevation = 4.dp,
-                    shadowElevation = 6.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = "Toplam Tutar",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = Formatters.formatTry(current.priceTry * selectedQty),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontFamily = StudioMonoFont,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        Button(
-                            onClick = { onAddToCart(current, selectedQty) },
-                            enabled = current.isAvailableForPurchase
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    Column {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(Icons.Rounded.AddShoppingCart, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(if (current.isAvailableForPurchase) "Sepete Ekle" else "Stokta Yok")
+                            Column {
+                                Text(
+                                    text = "TOPLAM TUTAR",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = Formatters.formatTry(current.priceTry * selectedQty),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontFamily = StudioMonoFont,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            Button(
+                                onClick = { onAddToCart(current, selectedQty) },
+                                enabled = current.isAvailableForPurchase,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.height(48.dp)
+                            ) {
+                                Icon(Icons.Rounded.AddShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(if (current.isAvailableForPurchase) "Sepete Ekle" else "Stokta Yok")
+                            }
                         }
                     }
                 }
@@ -167,66 +177,69 @@ fun ProductDetailScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp)
+                .padding(bottom = 20.dp)
         ) {
-            HorizontalPager(
-                state = pagerState,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1.3f)
-            ) { page ->
-                ProductImage(
-                    source = gallery[page],
-                    contentDescription = current.name,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-
-            if (gallery.size > 1) {
-                Row(
+                    .padding(16.dp)
+            ) {
+                HorizontalPager(
+                    state = pagerState,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    repeat(gallery.size) { index ->
-                        val active = pagerState.currentPage == index
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (active) 9.dp else 7.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (active) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outline
-                                )
+                        .aspectRatio(1.25f)
+                        .clip(RoundedCornerShape(18.dp))
+                ) { page ->
+                    ProductImage(
+                        source = gallery[page],
+                        contentDescription = current.name,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                if (gallery.size > 1) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(12.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(HardwareDisplayBg.copy(alpha = 0.82f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "${pagerState.currentPage + 1} / ${gallery.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = StudioMonoFont,
+                            color = Color(0xFFF3F1EC)
                         )
                     }
                 }
             }
 
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     StatusPill(
-                        text = current.category,
+                        text = current.category.uppercase(),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        showDot = false
                     )
                     if (current.isAvailableForPurchase) {
                         StatusPill(
-                            text = "Stokta: ${current.stock} adet",
+                            text = "STOKTA · ${current.stock} ADET",
                             containerColor = StatusSuccessContainer,
                             contentColor = StatusSuccess
                         )
                     } else {
                         StatusPill(
-                            text = "Satış Dışı / Stok Yok",
+                            text = "SATIŞ DIŞI",
                             containerColor = StatusErrorContainer,
                             contentColor = StatusError
                         )
@@ -235,32 +248,41 @@ fun ProductDetailScreen(
 
                 Text(
                     text = current.name,
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineMedium
                 )
 
                 Text(
                     text = Formatters.formatTry(current.priceTry),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontFamily = StudioMonoFont,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 if (current.isAvailableForPurchase) {
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                        ),
-                        shape = RoundedCornerShape(14.dp)
+                    StudioCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 14.dp
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Sipariş Adedi", style = MaterialTheme.typography.titleSmall)
+                            Column {
+                                Text(
+                                    text = "SİPARİŞ ADEDİ",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "Maksimum ${current.stock} adet",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = { if (selectedQty > 1) selectedQty-- },
@@ -272,6 +294,7 @@ fun ProductDetailScreen(
                                     text = selectedQty.toString(),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontFamily = StudioMonoFont,
+                                    fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 12.dp)
                                 )
                                 IconButton(
@@ -285,17 +308,22 @@ fun ProductDetailScreen(
                     }
                 }
 
-                HorizontalDivider()
-
-                Text(
-                    text = "Ürün Açıklaması ve Teknik Bilgiler",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = current.description,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                StudioCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 16.dp
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        StudioSectionHeader(label = "Teknik Açıklama", trailing = "TL FİYAT")
+                        Text(
+                            text = current.description,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
     }

@@ -22,8 +22,6 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -31,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -38,6 +37,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +57,8 @@ import com.vokalab.app.ui.components.EmptyStateView
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.ProductImage
 import com.vokalab.app.ui.components.StatusPill
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioKpiTile
 import com.vokalab.app.ui.theme.StatusError
 import com.vokalab.app.ui.theme.StatusErrorContainer
 import com.vokalab.app.ui.theme.StatusSuccess
@@ -77,6 +79,9 @@ fun AdminProductListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var productToDelete by remember { mutableStateOf<Product?>(null) }
 
+    val onSaleCount = uiState.products.count { it.isAvailableForPurchase }
+    val outOfStockCount = uiState.products.count { it.stock <= 0 }
+
     LaunchedEffect(uiState.message, uiState.errorMessage) {
         val text = uiState.errorMessage ?: uiState.message
         if (!text.isNullOrBlank()) {
@@ -87,31 +92,42 @@ fun AdminProductListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Ürün Yönetimi", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = "Toplam ${uiState.products.size} kayıt",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Ürün Yönetimi", style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                text = "ENVANTER · STOK · FOTOĞRAF",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    actions = {
+                        TextButton(
+                            onClick = viewModel::seedSampleProducts,
+                            enabled = !uiState.isBusy
+                        ) {
+                            Icon(Icons.Rounded.Dataset, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Örnek Yükle")
+                        }
                     }
-                },
-                actions = {
-                    TextButton(
-                        onClick = viewModel::seedSampleProducts,
-                        enabled = !uiState.isBusy
-                    ) {
-                        Icon(Icons.Rounded.Dataset, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Örnek Yükle")
-                    }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddProduct) {
+            FloatingActionButton(
+                onClick = onAddProduct,
+                shape = RoundedCornerShape(16.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(Icons.Rounded.Add, contentDescription = "Yeni ürün ekle")
             }
         },
@@ -122,6 +138,32 @@ fun AdminProductListScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            // Admin Envanter KPI Şeridi
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StudioKpiTile(
+                    label = "Toplam",
+                    value = uiState.products.size.toString(),
+                    modifier = Modifier.weight(1f)
+                )
+                StudioKpiTile(
+                    label = "Satışta",
+                    value = onSaleCount.toString(),
+                    accentColor = StatusSuccess,
+                    modifier = Modifier.weight(1f)
+                )
+                StudioKpiTile(
+                    label = "Stoksuz",
+                    value = outOfStockCount.toString(),
+                    accentColor = if (outOfStockCount > 0) StatusError else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             OutlinedTextField(
                 value = uiState.searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
@@ -135,10 +177,15 @@ fun AdminProductListScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = 2.dp)
             )
 
             when {
@@ -146,13 +193,13 @@ fun AdminProductListScreen(
                 uiState.products.isEmpty() -> EmptyStateView(
                     icon = Icons.Rounded.Inventory2,
                     title = "Kayıtlı Ürün Yok",
-                    description = "Sağ alttaki + butonundan yeni ürün ekleyebilir veya üstteki 'Örnek Yükle' ile 12 stüdyo ekipmanını tek tıkla ekleyebilirsin.",
+                    description = "Sağ alttaki + butonundan yeni ürün ekleyebilir veya 'Örnek Yükle' ile 12 stüdyo ekipmanını tek tıkla yükleyebilirsin.",
                     actionLabel = "12 Örnek Ürün Yükle",
                     onAction = viewModel::seedSampleProducts
                 )
                 else -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 88.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -193,16 +240,14 @@ private fun AdminProductCard(
     onToggleSale: (Boolean) -> Unit
 ) {
     val (statusText, statusBg, statusFg) = when {
-        product.stock <= 0 -> Triple("Stok Tükendi", StatusErrorContainer, StatusError)
-        product.isOnSale -> Triple("Satışta", StatusSuccessContainer, StatusSuccess)
-        else -> Triple("Satış Dışı", StatusWarningContainer, StatusWarning)
+        product.stock <= 0 -> Triple("STOK YOK", StatusErrorContainer, StatusError)
+        product.isOnSale -> Triple("SATIŞTA", StatusSuccessContainer, StatusSuccess)
+        else -> Triple("SATIŞ DIŞI", StatusWarningContainer, StatusWarning)
     }
 
-    Card(
+    StudioCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        cornerRadius = 16.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -216,7 +261,7 @@ private fun AdminProductCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         StatusPill(
@@ -225,14 +270,14 @@ private fun AdminProductCard(
                             contentColor = statusFg
                         )
                         Text(
-                            text = product.category,
+                            text = product.category.uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(5.dp))
                     Text(
                         text = product.name,
                         style = MaterialTheme.typography.titleMedium,
@@ -249,14 +294,15 @@ private fun AdminProductCard(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Stok: ${product.stock}",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = "STOK: ${product.stock}",
+                            style = MaterialTheme.typography.labelSmall,
                             fontFamily = StudioMonoFont,
                             color = if (product.stock == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "${product.images.size} foto",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = "${product.images.size} FOTO",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = StudioMonoFont,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -264,7 +310,7 @@ private fun AdminProductCard(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Spacer(modifier = Modifier.height(6.dp))
 
             Row(
@@ -273,10 +319,7 @@ private fun AdminProductCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Satışa Sun",
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                    Text(text = "Satışta", style = MaterialTheme.typography.labelLarge)
                     Spacer(modifier = Modifier.width(8.dp))
                     Switch(
                         checked = product.isAvailableForPurchase,

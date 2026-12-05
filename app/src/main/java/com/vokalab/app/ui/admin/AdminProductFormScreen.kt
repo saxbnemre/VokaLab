@@ -26,14 +26,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,6 +66,9 @@ import com.vokalab.app.model.Product
 import com.vokalab.app.model.ProductCategory
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.ProductImage
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioInlineAlert
+import com.vokalab.app.ui.components.StudioSectionHeader
 import com.vokalab.app.util.ImageCompressionUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -102,7 +105,7 @@ fun AdminProductFormScreen(
     var isCompressingPhoto by remember { mutableStateOf(false) }
 
     LaunchedEffect(productId) {
-        if (isEditMode && productId != null) {
+        if (!productId.isNullOrBlank()) {
             isLoadingInitial = true
             productRepository.getProductOnce(productId).onSuccess { product ->
                 if (product != null) {
@@ -160,14 +163,20 @@ fun AdminProductFormScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(if (isEditMode) "Ürünü Düzenle" else "Yeni Ürün Ekle") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = { Text(if (isEditMode) "Ürünü Düzenle" else "Yeni Ürün Ekle") },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
+                        }
                     }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         if (isLoadingInitial) {
@@ -186,72 +195,54 @@ fun AdminProductFormScreen(
         ) {
             val activeError = localValidationError ?: uiState.errorMessage
             if (!activeError.isNullOrBlank()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(
-                        text = activeError,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
+                StudioInlineAlert(message = activeError, isError = true)
             }
 
             // Fotoğraf Yönetimi (Ekle / Güncelle / Sil)
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                 Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Ürün Fotoğrafları (${images.size}/4)", style = MaterialTheme.typography.titleMedium)
-                        }
+                    StudioSectionHeader(
+                        label = "01 · Ürün Fotoğrafları",
+                        trailing = "${images.size} / 4"
+                    )
 
-                        OutlinedButton(
-                            onClick = {
-                                replaceIndex = -1
-                                photoPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            },
-                            enabled = images.size < 4 && !isCompressingPhoto
-                        ) {
-                            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Fotoğraf Ekle")
-                        }
+                    OutlinedButton(
+                        onClick = {
+                            replaceIndex = -1
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        enabled = images.size < 4 && !isCompressingPhoto,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Galeriden Fotoğraf Ekle")
                     }
 
                     if (isCompressingPhoto) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Fotoğraf sıkıştırılıyor...", style = MaterialTheme.typography.bodySmall)
+                            Text("Fotoğraf optimize ediliyor...", style = MaterialTheme.typography.bodySmall)
                         }
                     }
 
                     if (images.isEmpty()) {
                         Text(
-                            text = "Galeriden en fazla 4 fotoğraf ekleyebilir, mevcut fotoğrafları değiştirebilir veya silebilirsiniz.",
+                            text = "En fazla 4 fotoğraf ekleyebilir, mevcut fotoğrafları değiştirebilir veya silebilirsiniz.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            contentPadding = PaddingValues(vertical = 4.dp)
+                            contentPadding = PaddingValues(vertical = 2.dp)
                         ) {
                             itemsIndexed(images) { index, imgSrc ->
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -260,7 +251,7 @@ fun AdminProductFormScreen(
                                             source = imgSrc,
                                             contentDescription = "Ürün fotoğrafı ${index + 1}",
                                             modifier = Modifier
-                                                .size(104.dp)
+                                                .size(100.dp)
                                                 .clip(RoundedCornerShape(12.dp))
                                         )
                                     }
@@ -299,92 +290,115 @@ fun AdminProductFormScreen(
             }
 
             // Temel Ürün Bilgileri
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    name = it
-                    localValidationError = null
-                },
-                label = { Text("Ürün Adı") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                modifier = Modifier.fillMaxWidth()
-            )
+            StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    StudioSectionHeader(label = "02 · Ürün Bilgileri")
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Kategori", style = MaterialTheme.typography.titleSmall)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(ProductCategory.entries) { _, category ->
-                        FilterChip(
-                            selected = selectedCategory == category.displayName,
-                            onClick = { selectedCategory = category.displayName },
-                            label = { Text(category.displayName) }
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = {
+                            name = it
+                            localValidationError = null
+                        },
+                        label = { Text("Ürün Adı") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "KATEGORİ",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            itemsIndexed(ProductCategory.entries) { _, category ->
+                                FilterChip(
+                                    selected = selectedCategory == category.displayName,
+                                    onClick = { selectedCategory = category.displayName },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    label = { Text(category.displayName) }
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = description,
+                        onValueChange = {
+                            description = it
+                            localValidationError = null
+                        },
+                        label = { Text("Ürün Açıklaması") },
+                        minLines = 3,
+                        maxLines = 6,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = priceText,
+                            onValueChange = { input ->
+                                priceText = input.filter { it.isDigit() || it == '.' || it == ',' }
+                                localValidationError = null
+                            },
+                            label = { Text("Fiyat (TL)") },
+                            prefix = { Text("₺ ") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        OutlinedTextField(
+                            value = stockText,
+                            onValueChange = { input ->
+                                stockText = input.filter { it.isDigit() }
+                                val parsedStock = stockText.toIntOrNull() ?: 0
+                                if (parsedStock <= 0) {
+                                    isOnSale = false
+                                }
+                                localValidationError = null
+                            },
+                            label = { Text("Stok Adedi") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
             }
 
-            OutlinedTextField(
-                value = description,
-                onValueChange = {
-                    description = it
-                    localValidationError = null
-                },
-                label = { Text("Ürün Açıklaması") },
-                minLines = 3,
-                maxLines = 6,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Row(
+            StudioCard(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedTextField(
-                    value = priceText,
-                    onValueChange = { input ->
-                        priceText = input.filter { it.isDigit() || it == '.' || it == ',' }
-                        localValidationError = null
-                    },
-                    label = { Text("Fiyat (TL)") },
-                    prefix = { Text("₺ ") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
-                )
-
-                OutlinedTextField(
-                    value = stockText,
-                    onValueChange = { input ->
-                        stockText = input.filter { it.isDigit() }
-                        val parsedStock = stockText.toIntOrNull() ?: 0
-                        if (parsedStock <= 0) {
-                            isOnSale = false
-                        }
-                        localValidationError = null
-                    },
-                    label = { Text("Stok Adedi") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                cornerRadius = 14.dp,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Satışa Sun", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = "Stok 0 ise ürün otomatik olarak satış dışı bırakılır.",
+                            text = "Stok 0 iken ürün otomatik satış dışı kalır.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -405,7 +419,7 @@ fun AdminProductFormScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Button(
                 onClick = {
@@ -436,6 +450,7 @@ fun AdminProductFormScreen(
                     }
                 },
                 enabled = !uiState.isBusy && !isCompressingPhoto,
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)

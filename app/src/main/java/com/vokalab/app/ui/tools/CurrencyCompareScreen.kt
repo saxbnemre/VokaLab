@@ -1,5 +1,6 @@
 package com.vokalab.app.ui.tools
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,24 +20,25 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +48,14 @@ import com.vokalab.app.model.Product
 import com.vokalab.app.model.SupportedCurrencies
 import com.vokalab.app.ui.components.LoadingView
 import com.vokalab.app.ui.components.ProductImage
+import com.vokalab.app.ui.components.StudioCard
+import com.vokalab.app.ui.components.StudioInlineAlert
+import com.vokalab.app.ui.components.StudioSectionHeader
+import com.vokalab.app.ui.theme.HardwareDisplayAmber
+import com.vokalab.app.ui.theme.HardwareDisplayBg
+import com.vokalab.app.ui.theme.HardwareDisplayBorder
+import com.vokalab.app.ui.theme.HardwareDisplayMint
+import com.vokalab.app.ui.theme.HardwareDisplayMuted
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 
@@ -59,35 +69,42 @@ fun CurrencyCompareScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Kur Karşılaştırma", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = if (uiState.ratesDate.isNotBlank()) {
-                                "Frankfurter API • Kur Tarihi: ${uiState.ratesDate}"
-                            } else {
-                                "Frankfurter Web API (TRY Bazlı)"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    title = {
+                        Column {
+                            Text("Kur Karşılaştırma", style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                text = if (uiState.ratesDate.isNotBlank()) {
+                                    "FRANKFURTER API · ${uiState.ratesDate}"
+                                } else {
+                                    "FRANKFURTER WEB API · TRY BAZLI"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = StudioMonoFont,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
+                        }
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = { viewModel.loadRates(forceRefresh = true) },
+                            enabled = !uiState.isLoading
+                        ) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Kurları yenile")
+                        }
                     }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Geri")
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = { viewModel.loadRates(forceRefresh = true) },
-                        enabled = !uiState.isLoading
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Kurları yenile")
-                    }
-                }
-            )
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         if (uiState.isLoading && uiState.ratesFromTry.isEmpty()) {
@@ -104,118 +121,106 @@ fun CurrencyCompareScreen(
         ) {
             if (!uiState.errorMessage.isNullOrBlank()) {
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = uiState.errorMessage.orEmpty(),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TextButton(onClick = { viewModel.loadRates(forceRefresh = true) }) {
-                                Text("Tekrar Dene")
-                            }
-                        }
-                    }
+                    StudioInlineAlert(message = uiState.errorMessage.orEmpty(), isError = true)
                 }
             }
 
             // Para birimi seçici çipler
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Karşılaştırma Para Birimi", style = MaterialTheme.typography.titleSmall)
+                    StudioSectionHeader(label = "Hedef Para Birimi", trailing = "ECB REFERANS")
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(SupportedCurrencies.all) { option ->
                             FilterChip(
                                 selected = uiState.selectedCurrency.code == option.code,
                                 onClick = { viewModel.onCurrencySelected(option) },
-                                label = { Text("${option.code} (${option.symbol})") }
+                                shape = RoundedCornerShape(10.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                label = { Text("${option.code} · ${option.symbol}", fontFamily = StudioMonoFont) }
                             )
                         }
                     }
                 }
             }
 
-            // Canlı Kur Özeti + Serbest TL Çevirici
+            // Donanım tarzı canlı kur + çevirici paneli
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
+                val converted = uiState.convertFromTry(uiState.parsedCustomTry)
+                val inverse = uiState.tryPerOneUnit(uiState.selectedCurrency.code)
+
+                StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = "Serbest Tutar Çevirici (TL → ${uiState.selectedCurrency.code})",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = HardwareDisplayBg,
+                            border = BorderStroke(1.dp, HardwareDisplayBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "TRY → ${uiState.selectedCurrency.code}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontFamily = StudioMonoFont,
+                                        color = HardwareDisplayMuted
+                                    )
+                                    if (inverse != null) {
+                                        Text(
+                                            text = "1 ${uiState.selectedCurrency.code} = ${Formatters.formatTry(inverse)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontFamily = StudioMonoFont,
+                                            color = HardwareDisplayMint
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = if (converted != null) {
+                                        Formatters.formatCurrency(
+                                            converted,
+                                            uiState.selectedCurrency.symbol,
+                                            uiState.selectedCurrency.code
+                                        )
+                                    } else {
+                                        "--"
+                                    },
+                                    style = MaterialTheme.typography.displayLarge,
+                                    fontFamily = StudioMonoFont,
+                                    color = HardwareDisplayAmber
+                                )
+                                Text(
+                                    text = "${Formatters.formatTry(uiState.parsedCustomTry)} karşılığı (${uiState.selectedCurrency.displayName})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFFD6D3CD)
+                                )
+                            }
+                        }
 
                         OutlinedTextField(
                             value = uiState.customTryInput,
                             onValueChange = viewModel::onCustomAmountChange,
-                            label = { Text("TL Tutarı") },
+                            label = { Text("Çevrilecek TL Tutarı") },
                             prefix = { Text("₺ ") },
                             singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        val converted = uiState.convertFromTry(uiState.parsedCustomTry)
-                        val inverse = uiState.tryPerOneUnit(uiState.selectedCurrency.code)
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "${uiState.selectedCurrency.displayName} Karşılığı",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (inverse != null) {
-                                    Text(
-                                        text = "1 ${uiState.selectedCurrency.code} ≈ ${Formatters.formatTry(inverse)}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontFamily = StudioMonoFont,
-                                        color = MaterialTheme.colorScheme.secondary
-                                    )
-                                }
-                            }
-
-                            Text(
-                                text = if (converted != null) {
-                                    Formatters.formatCurrency(
-                                        converted,
-                                        uiState.selectedCurrency.symbol,
-                                        uiState.selectedCurrency.code
-                                    )
-                                } else {
-                                    "--"
-                                },
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontFamily = StudioMonoFont,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
                         if (uiState.ratesFromTry.isNotEmpty()) {
-                            HorizontalDivider()
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SupportedCurrencies.all.forEach { option ->
                                     val unitTry = uiState.tryPerOneUnit(option.code)
                                     val value = uiState.convertFromTry(uiState.parsedCustomTry, option.code)
@@ -225,7 +230,7 @@ fun CurrencyCompareScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
-                                                text = "${option.code} (1 ${option.code} = ${Formatters.formatTry(unitTry)})",
+                                                text = "${option.code}  (1 ${option.code} = ${Formatters.formatTry(unitTry)})",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -233,7 +238,7 @@ fun CurrencyCompareScreen(
                                                 text = Formatters.formatCurrency(value, option.symbol, option.code),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontFamily = StudioMonoFont,
-                                                fontWeight = FontWeight.SemiBold
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }
@@ -246,24 +251,18 @@ fun CurrencyCompareScreen(
 
             // Mağaza Ürünleri Karşılaştırma Başlığı
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "Mağaza Ekipmanları (${uiState.selectedCurrency.code} Karşılıkları)",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        text = "Sipariş tutarının esası her zaman TL'dir.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                StudioSectionHeader(
+                    label = "Mağaza Ekipmanları (${uiState.selectedCurrency.code})",
+                    trailing = "ESAS TUTAR TL"
+                )
             }
 
             if (uiState.products.isEmpty()) {
                 item {
-                    Card(
+                    StudioCard(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        cornerRadius = 12.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
                             text = "Mağazada satışta ürün eklendikçe burada TL ve ${uiState.selectedCurrency.code} fiyat karşılaştırmaları otomatik listelenecektir.",
@@ -296,11 +295,7 @@ private fun ProductCurrencyRow(
     product: Product,
     convertedFormatted: String
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
+    StudioCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 14.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -311,7 +306,7 @@ private fun ProductCurrencyRow(
                 source = product.coverImage,
                 contentDescription = product.name,
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(54.dp)
                     .clip(RoundedCornerShape(10.dp))
             )
 
@@ -321,6 +316,7 @@ private fun ProductCurrencyRow(
                 Text(
                     text = product.name,
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
