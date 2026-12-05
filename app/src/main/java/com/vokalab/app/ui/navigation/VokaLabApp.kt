@@ -1,7 +1,5 @@
 package com.vokalab.app.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
@@ -14,14 +12,12 @@ import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +34,13 @@ import com.vokalab.app.data.repository.SessionState
 import com.vokalab.app.di.AppContainer
 import com.vokalab.app.model.User
 import com.vokalab.app.model.UserRole
+import com.vokalab.app.ui.admin.AdminOrderListScreen
+import com.vokalab.app.ui.admin.AdminOrderViewModel
+import com.vokalab.app.ui.admin.AdminProductFormScreen
+import com.vokalab.app.ui.admin.AdminProductListScreen
+import com.vokalab.app.ui.admin.AdminProductViewModel
+import com.vokalab.app.ui.admin.AdminUserListScreen
+import com.vokalab.app.ui.admin.AdminUserViewModel
 import com.vokalab.app.ui.auth.AuthUiState
 import com.vokalab.app.ui.auth.AuthViewModel
 import com.vokalab.app.ui.auth.LoginScreen
@@ -301,10 +304,26 @@ private fun AdminShell(
     container: AppContainer
 ) {
     val navController = rememberNavController()
+
+    val adminProductViewModel: AdminProductViewModel = viewModel(
+        key = "admin_products_${user.uid}",
+        factory = AdminProductViewModel.factory(container.productRepository)
+    )
+    val adminUserViewModel: AdminUserViewModel = viewModel(
+        key = "admin_users_${user.uid}",
+        factory = AdminUserViewModel.factory(user.uid, container.userManagementRepository)
+    )
+    val adminOrderViewModel: AdminOrderViewModel = viewModel(
+        key = "admin_orders_${user.uid}",
+        factory = AdminOrderViewModel.factory(container.orderRepository)
+    )
     val profileViewModel: ProfileViewModel = viewModel(
         key = "admin_profile_${user.uid}",
         factory = ProfileViewModel.factory(container.authRepository)
     )
+
+    val adminOrdersUiState by adminOrderViewModel.uiState.collectAsStateWithLifecycle()
+    val pendingOrderCount = adminOrdersUiState.pendingCount
 
     val tabs = listOf(
         BottomNavTab(Routes.ADMIN_PRODUCTS, "Ürünler", Icons.Rounded.Inventory2),
@@ -336,7 +355,15 @@ private fun AdminShell(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            icon = {
+                                if (tab.route == Routes.ADMIN_ORDERS && pendingOrderCount > 0) {
+                                    BadgedBox(badge = { Badge { Text(pendingOrderCount.toString()) } }) {
+                                        Icon(tab.icon, contentDescription = tab.label)
+                                    }
+                                } else {
+                                    Icon(tab.icon, contentDescription = tab.label)
+                                }
+                            },
                             label = { Text(tab.label, maxLines = 1) }
                         )
                     }
@@ -349,19 +376,47 @@ private fun AdminShell(
             startDestination = Routes.ADMIN_PRODUCTS,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Routes.ADMIN_PRODUCTS) { PlaceholderTabScreen("Admin Ürün Yönetimi") }
-            composable(Routes.ADMIN_USERS) { PlaceholderTabScreen("Admin Kullanıcı Yönetimi") }
-            composable(Routes.ADMIN_ORDERS) { PlaceholderTabScreen("Admin Sipariş Takibi") }
+            composable(Routes.ADMIN_PRODUCTS) {
+                AdminProductListScreen(
+                    viewModel = adminProductViewModel,
+                    onAddProduct = { navController.navigate(Routes.ADMIN_PRODUCT_ADD) },
+                    onEditProduct = { productId ->
+                        navController.navigate(Routes.adminEditProduct(productId))
+                    }
+                )
+            }
+            composable(Routes.ADMIN_PRODUCT_ADD) {
+                AdminProductFormScreen(
+                    productId = null,
+                    productRepository = container.productRepository,
+                    viewModel = adminProductViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = Routes.ADMIN_PRODUCT_EDIT,
+                arguments = listOf(navArgument("productId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val productId = backStackEntry.arguments?.getString("productId")
+                AdminProductFormScreen(
+                    productId = productId,
+                    productRepository = container.productRepository,
+                    viewModel = adminProductViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.ADMIN_USERS) {
+                AdminUserListScreen(
+                    currentAdminUid = user.uid,
+                    viewModel = adminUserViewModel
+                )
+            }
+            composable(Routes.ADMIN_ORDERS) {
+                AdminOrderListScreen(viewModel = adminOrderViewModel)
+            }
             composable(Routes.ADMIN_PROFILE) {
                 ProfileScreen(user = user, viewModel = profileViewModel)
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(title: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
     }
 }
