@@ -3,8 +3,8 @@
 **Kocaeli Üniversitesi Teknoloji Fakültesi — Bilişim Sistemleri Mühendisliği Bölümü**  
 **2026-2027 Güz Dönemi | TBL223: Mobil Uygulama Geliştirme Dersi Proje Raporu**
 
-- **Öğrenci Adı Soyadı:** Emre Yıkıcıoğlu  
-- **Öğrenci Numarası:** `[ÖĞRENCİ NUMARASI]`  
+- **Öğrenci Adı Soyadı:** Emre Geyikçioğlu  
+- **Öğrenci Numarası:** 231307079  
 - **GitHub Deposu:** https://github.com/saxbnemre/VokaLab  
 - **Proje Dosyaları Paylaşım Bağlantısı (Drive / OneDrive):** `[HERKESE AÇIK PAYLAŞIM LİNKİ EKLENECEK]`
 

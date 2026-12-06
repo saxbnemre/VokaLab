@@ -14,3 +14,4 @@ keystore.properties
 app/google-services.json
 tools/serviceAccountKey.json
 tools/node_modules
+teslim/

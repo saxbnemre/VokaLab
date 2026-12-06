@@ -26,14 +26,14 @@ class AdminRulesTest {
         val user = User(
             uid = "u_admin_1",
             firstName = "Emre",
-            lastName = "Yıkıcıoğlu",
+            lastName = "Geyikçioğlu",
             email = "admin@vokalab.com",
             role = UserRole.ADMIN,
             isActive = false
         )
 
         val restored = User.fromFirestoreMap("u_admin_1", user.toFirestoreMap())
-        assertEquals("Emre Yıkıcıoğlu", restored.fullName)
+        assertEquals("Emre Geyikçioğlu", restored.fullName)
         assertEquals(UserRole.ADMIN, restored.role)
         assertEquals(false, restored.isActive)
     }

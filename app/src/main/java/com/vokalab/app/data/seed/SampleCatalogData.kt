@@ -154,7 +154,7 @@ object SampleCatalogData {
     )
 
     fun sampleUsers(now: Long = System.currentTimeMillis()): List<User> = listOf(
-        User("demo_user_01", "Emre", "Yıkıcıoğlu", "emre.yikicioglu@vokalab.com", UserRole.ADMIN, true, now - 100_000L, now - 100_000L),
+        User("demo_user_01", "Emre", "Geyikçioğlu", "emre.geyikcioglu@vokalab.com", UserRole.ADMIN, true, now - 100_000L, now - 100_000L),
         User("demo_user_02", "Selin", "Aydın", "selin.aydin@vokalab.com", UserRole.USER, true, now - 90_000L, now - 90_000L),
         User("demo_user_03", "Kerem", "Demir", "kerem.demir@vokalab.com", UserRole.USER, true, now - 80_000L, now - 80_000L),
         User("demo_user_04", "Zeynep", "Kaya", "zeynep.kaya@vokalab.com", UserRole.USER, true, now - 70_000L, now - 70_000L),

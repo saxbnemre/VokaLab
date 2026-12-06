@@ -167,8 +167,8 @@
       "demo_user_01": {
         "uid": "demo_user_01",
         "firstName": "Emre",
-        "lastName": "Yıkıcıoğlu",
-        "email": "emre.yikicioglu@vokalab.com",
+        "lastName": "Geyikçioğlu",
+        "email": "emre.geyikcioglu@vokalab.com",
         "role": "ADMIN",
         "isActive": true,
         "createdAt": 1796550000000,
