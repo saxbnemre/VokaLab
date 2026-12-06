@@ -71,9 +71,11 @@ import com.vokalab.app.ui.components.StudioCard
 import com.vokalab.app.ui.components.StudioInlineAlert
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
+import com.vokalab.app.ui.theme.HardwareDisplayCellBg
 import com.vokalab.app.ui.theme.HardwareDisplayCream
 import com.vokalab.app.ui.theme.HardwareDisplayMuted
 import com.vokalab.app.ui.theme.HardwareDisplayStone
+import com.vokalab.app.ui.theme.InkBlack
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 import java.util.Locale
@@ -302,8 +304,8 @@ private fun StudioReferenceMonitorDeck(
                     onClick = onTogglePlay,
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        containerColor = HardwareDisplayCream,
+                        contentColor = InkBlack
                     ),
                     modifier = Modifier.size(42.dp)
                 ) {
@@ -311,7 +313,7 @@ private fun StudioReferenceMonitorDeck(
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
+                            color = InkBlack
                         )
                     } else {
                         Icon(
@@ -379,7 +381,7 @@ private fun DeckStatCell(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = HardwareDisplayCellBg,
         border = BorderStroke(1.dp, HardwareDisplayBorder)
     ) {
         Column(

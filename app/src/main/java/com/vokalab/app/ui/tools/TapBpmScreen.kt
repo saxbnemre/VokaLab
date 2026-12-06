@@ -59,15 +59,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vokalab.app.ui.components.StudioKpiTile
-import com.vokalab.app.ui.theme.CreamDim
-import com.vokalab.app.ui.theme.CreamPrimary
+import com.vokalab.app.ui.theme.CreamOutline
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
 import com.vokalab.app.ui.theme.HardwareDisplayCream
 import com.vokalab.app.ui.theme.HardwareDisplayMuted
 import com.vokalab.app.ui.theme.HardwareDisplayStone
+import com.vokalab.app.ui.theme.InkBlack
+import com.vokalab.app.ui.theme.InkDim
+import com.vokalab.app.ui.theme.InkMuted
 import com.vokalab.app.ui.theme.StudioMonoFont
-import com.vokalab.app.ui.theme.VoidBlack
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.PI
@@ -246,26 +247,26 @@ fun TapBpmScreen(
                 StudioKpiTile(
                     label = "Vuruş",
                     value = snapshot.tapCount.toString(),
-                    accentColor = HardwareDisplayCream,
+                    accentColor = InkBlack,
                     modifier = Modifier.weight(1f)
                 )
                 StudioKpiTile(
                     label = "Aralık",
                     value = if (snapshot.averageIntervalMs > 0L) "${snapshot.averageIntervalMs}ms" else "--",
-                    accentColor = HardwareDisplayCream,
+                    accentColor = InkBlack,
                     modifier = Modifier.weight(1f)
                 )
                 StudioKpiTile(
                     label = "4/4 Ölçü",
                     value = barDurationSec,
-                    accentColor = HardwareDisplayStone,
+                    accentColor = InkMuted,
                     modifier = Modifier.weight(1f)
                 )
             }
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Kadranlı Sıcak Krem Dokunma Pedi
+            // Kadranlı Mürekkep Siyahı Dokunma Pedi
             Box(
                 modifier = Modifier
                     .size(248.dp)
@@ -290,10 +291,10 @@ fun TapBpmScreen(
                             y = center.y + (outerRadius * sin(angleRad)).toFloat()
                         )
                         val tickColor = when {
-                            pulseActive && isMajor -> HardwareDisplayCream
-                            pulseActive -> HardwareDisplayStone
-                            isMajor -> HardwareDisplayStone
-                            else -> CreamDim
+                            pulseActive && isMajor -> InkBlack
+                            pulseActive -> InkMuted
+                            isMajor -> InkBlack.copy(alpha = 0.72f)
+                            else -> InkDim
                         }
                         drawLine(
                             color = tickColor,
@@ -309,8 +310,8 @@ fun TapBpmScreen(
                     modifier = Modifier
                         .size(192.dp)
                         .clip(CircleShape)
-                        .background(CreamPrimary)
-                        .border(4.dp, HardwareDisplayBorder, CircleShape)
+                        .background(InkBlack)
+                        .border(4.dp, CreamOutline, CircleShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -327,13 +328,13 @@ fun TapBpmScreen(
                             fontSize = 32.sp,
                             fontFamily = StudioMonoFont,
                             fontWeight = FontWeight.Bold,
-                            color = VoidBlack
+                            color = HardwareDisplayCream
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "RİTME DOKUN",
                             style = MaterialTheme.typography.labelSmall,
-                            color = VoidBlack.copy(alpha = 0.72f)
+                            color = HardwareDisplayStone
                         )
                     }
                 }

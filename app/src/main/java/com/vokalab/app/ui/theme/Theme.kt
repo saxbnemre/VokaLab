@@ -2,35 +2,35 @@ package com.vokalab.app.ui.theme
 
 import android.app.Activity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val BlackCreamStudioColorScheme = darkColorScheme(
-    primary = CreamPrimary,
-    onPrimary = VoidBlack,
-    primaryContainer = CreamContainer,
-    onPrimaryContainer = CreamBright,
-    secondary = CreamBright,
-    onSecondary = VoidBlack,
-    secondaryContainer = ElevatedAsh,
-    onSecondaryContainer = CreamPrimary,
-    tertiary = CreamMuted,
-    onTertiary = VoidBlack,
-    tertiaryContainer = CreamContainer,
-    onTertiaryContainer = CreamPrimary,
-    background = VoidBlack,
-    onBackground = CreamBright,
-    surface = MatteCharcoal,
-    onSurface = CreamBright,
-    surfaceVariant = ElevatedAsh,
-    onSurfaceVariant = CreamMuted,
-    outline = HairlineStone,
-    outlineVariant = HairlineStone,
+private val CreamInkStudioColorScheme = lightColorScheme(
+    primary = InkBlack,
+    onPrimary = CreamSurface,
+    primaryContainer = InkContainer,
+    onPrimaryContainer = InkBlack,
+    secondary = InkCharcoal,
+    onSecondary = CreamSurface,
+    secondaryContainer = CreamSurfaceVariant,
+    onSecondaryContainer = InkBlack,
+    tertiary = InkMuted,
+    onTertiary = CreamSurface,
+    tertiaryContainer = CreamSurfaceVariant,
+    onTertiaryContainer = InkBlack,
+    background = CreamBg,
+    onBackground = InkBlack,
+    surface = CreamSurface,
+    onSurface = InkBlack,
+    surfaceVariant = CreamSurfaceVariant,
+    onSurfaceVariant = InkMuted,
+    outline = CreamOutline,
+    outlineVariant = CreamOutline,
     error = StatusError,
-    onError = VoidBlack,
+    onError = CreamSurface,
     errorContainer = StatusErrorContainer,
     onErrorContainer = StatusError
 )
@@ -45,15 +45,15 @@ fun VokaLabTheme(
             val window = (view.context as? Activity)?.window
             if (window != null) {
                 WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = false
-                    isAppearanceLightNavigationBars = false
+                    isAppearanceLightStatusBars = true
+                    isAppearanceLightNavigationBars = true
                 }
             }
         }
     }
 
     MaterialTheme(
-        colorScheme = BlackCreamStudioColorScheme,
+        colorScheme = CreamInkStudioColorScheme,
         typography = VokaLabTypography,
         content = content
     )

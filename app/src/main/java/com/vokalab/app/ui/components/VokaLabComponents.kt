@@ -49,12 +49,12 @@ import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.vokalab.app.R
-import com.vokalab.app.ui.theme.CreamDim
-import com.vokalab.app.ui.theme.CreamMuted
-import com.vokalab.app.ui.theme.CreamPrimary
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
 import com.vokalab.app.ui.theme.HardwareDisplayCream
+import com.vokalab.app.ui.theme.HardwareDisplayMuted
+import com.vokalab.app.ui.theme.HardwareDisplayStone
+import com.vokalab.app.ui.theme.InkBlack
 import com.vokalab.app.ui.theme.ProductShowcaseBg
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.ImageCompressionUtil
@@ -206,11 +206,11 @@ fun StudioBrandMark(
             val heights = listOf(0.30f, 0.64f, 0.94f, 0.56f, 0.34f)
             val gap = (w - barWidth * heights.size) / (heights.size - 1)
             val barColors = listOf(
-                CreamDim,
-                CreamMuted,
+                HardwareDisplayMuted,
+                HardwareDisplayStone,
                 HardwareDisplayCream,
-                CreamMuted,
-                CreamDim
+                HardwareDisplayStone,
+                HardwareDisplayMuted
             )
 
             heights.forEachIndexed { idx, ratio ->
@@ -406,13 +406,13 @@ fun VokaLabBrandHeader(
             Surface(
                 shape = RoundedCornerShape(6.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
-                border = BorderStroke(1.dp, CreamPrimary.copy(alpha = 0.35f))
+                border = BorderStroke(1.dp, InkBlack.copy(alpha = 0.25f))
             ) {
                 Text(
                     text = "STUDIO",
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = StudioMonoFont,
-                    color = CreamPrimary,
+                    color = InkBlack,
                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                 )
             }
