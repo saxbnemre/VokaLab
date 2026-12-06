@@ -53,9 +53,9 @@ import com.vokalab.app.ui.components.StudioInlineAlert
 import com.vokalab.app.ui.components.StudioSectionHeader
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
-import com.vokalab.app.ui.theme.HardwareDisplayCyan
+import com.vokalab.app.ui.theme.HardwareDisplayCream
 import com.vokalab.app.ui.theme.HardwareDisplayMuted
-import com.vokalab.app.ui.theme.HardwareDisplayViolet
+import com.vokalab.app.ui.theme.HardwareDisplayStone
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 
@@ -181,7 +181,7 @@ fun CurrencyCompareScreen(
                                             text = "1 ${uiState.selectedCurrency.code} = ${Formatters.formatTry(inverse)}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontFamily = StudioMonoFont,
-                                            color = HardwareDisplayViolet
+                                            color = HardwareDisplayStone
                                         )
                                     }
                                 }
@@ -197,7 +197,7 @@ fun CurrencyCompareScreen(
                                     },
                                     style = MaterialTheme.typography.displayLarge,
                                     fontFamily = StudioMonoFont,
-                                    color = HardwareDisplayCyan
+                                    color = HardwareDisplayCream
                                 )
                                 Text(
                                     text = "${Formatters.formatTry(uiState.parsedCustomTry)} karşılığı (${uiState.selectedCurrency.displayName})",

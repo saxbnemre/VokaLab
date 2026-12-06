@@ -5,33 +5,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val NeonStudioColorScheme = darkColorScheme(
-    primary = NeonViolet,
-    onPrimary = Color.White,
-    primaryContainer = NeonVioletContainer,
-    onPrimaryContainer = NeonVioletOnContainer,
-    secondary = NeonCyan,
-    onSecondary = Color(0xFF041C24),
-    secondaryContainer = NeonCyanContainer,
-    onSecondaryContainer = NeonCyanOnContainer,
-    tertiary = NeonMagenta,
-    onTertiary = Color.White,
-    tertiaryContainer = NeonMagentaContainer,
-    onTertiaryContainer = Color(0xFFFCE7F3),
-    background = ObsidianBg,
-    onBackground = ObsidianTextPrimary,
-    surface = ObsidianSurface,
-    onSurface = ObsidianTextPrimary,
-    surfaceVariant = ObsidianSurfaceVariant,
-    onSurfaceVariant = ObsidianTextSecondary,
-    outline = ObsidianOutline,
-    outlineVariant = ObsidianOutline,
+private val BlackCreamStudioColorScheme = darkColorScheme(
+    primary = CreamPrimary,
+    onPrimary = VoidBlack,
+    primaryContainer = CreamContainer,
+    onPrimaryContainer = CreamBright,
+    secondary = CreamBright,
+    onSecondary = VoidBlack,
+    secondaryContainer = ElevatedAsh,
+    onSecondaryContainer = CreamPrimary,
+    tertiary = CreamMuted,
+    onTertiary = VoidBlack,
+    tertiaryContainer = CreamContainer,
+    onTertiaryContainer = CreamPrimary,
+    background = VoidBlack,
+    onBackground = CreamBright,
+    surface = MatteCharcoal,
+    onSurface = CreamBright,
+    surfaceVariant = ElevatedAsh,
+    onSurfaceVariant = CreamMuted,
+    outline = HairlineStone,
+    outlineVariant = HairlineStone,
     error = StatusError,
-    onError = Color(0xFF3B0816),
+    onError = VoidBlack,
     errorContainer = StatusErrorContainer,
     onErrorContainer = StatusError
 )
@@ -54,7 +53,7 @@ fun VokaLabTheme(
     }
 
     MaterialTheme(
-        colorScheme = NeonStudioColorScheme,
+        colorScheme = BlackCreamStudioColorScheme,
         typography = VokaLabTypography,
         content = content
     )

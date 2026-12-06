@@ -55,7 +55,7 @@ import com.vokalab.app.ui.components.StudioInlineAlert
 import com.vokalab.app.ui.components.StudioSectionHeader
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
-import com.vokalab.app.ui.theme.HardwareDisplayCyan
+import com.vokalab.app.ui.theme.HardwareDisplayCream
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.Formatters
 
@@ -147,7 +147,7 @@ fun ProfileScreen(
                             text = initials,
                             style = MaterialTheme.typography.titleLarge,
                             fontFamily = StudioMonoFont,
-                            color = HardwareDisplayCyan,
+                            color = HardwareDisplayCream,
                             fontWeight = FontWeight.Bold
                         )
                     }

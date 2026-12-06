@@ -40,9 +40,8 @@ import com.vokalab.app.ui.components.StudioCard
 import com.vokalab.app.ui.components.StudioSectionHeader
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
-import com.vokalab.app.ui.theme.HardwareDisplayCyan
-import com.vokalab.app.ui.theme.HardwareDisplayMagenta
-import com.vokalab.app.ui.theme.HardwareDisplayViolet
+import com.vokalab.app.ui.theme.HardwareDisplayCream
+import com.vokalab.app.ui.theme.HardwareDisplayStone
 import com.vokalab.app.ui.theme.StudioMonoFont
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,7 +86,7 @@ fun ToolsHubScreen(
             RackToolCard(
                 moduleCode = "MOD 01 · YEREL",
                 icon = Icons.Rounded.TouchApp,
-                iconTint = HardwareDisplayCyan,
+                iconTint = HardwareDisplayCream,
                 title = "Tap BPM — Tempo Ölçer",
                 description = "Ritme dokunarak anlık BPM, vuruş aralığı (ms), 4/4 ölçü süresi ve klasik tempo sınıfını ölç.",
                 onClick = onOpenTapBpm
@@ -96,7 +95,7 @@ fun ToolsHubScreen(
             RackToolCard(
                 moduleCode = "MOD 02 · MUSICBRAINZ API",
                 icon = Icons.Rounded.LibraryMusic,
-                iconTint = HardwareDisplayViolet,
+                iconTint = HardwareDisplayCream,
                 title = "Müzik Keşfi",
                 description = "Sanatçı ve kayıt veritabanında arama yap; süre, albüm, aktif dönem ve tür etiketlerini incele.",
                 onClick = onOpenMusicDiscovery
@@ -105,7 +104,7 @@ fun ToolsHubScreen(
             RackToolCard(
                 moduleCode = "MOD 03 · FRANKFURTER API",
                 icon = Icons.Rounded.CurrencyExchange,
-                iconTint = HardwareDisplayMagenta,
+                iconTint = HardwareDisplayStone,
                 title = "Kur Karşılaştırma",
                 description = "Mağaza ekipmanlarının güncel USD, EUR, GBP, CHF ve JPY karşılıklarını canlı kurlarla gör.",
                 onClick = onOpenCurrencyCompare

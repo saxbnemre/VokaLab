@@ -50,8 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -61,16 +59,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vokalab.app.ui.components.StudioKpiTile
+import com.vokalab.app.ui.theme.CreamDim
+import com.vokalab.app.ui.theme.CreamPrimary
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
-import com.vokalab.app.ui.theme.HardwareDisplayCyan
-import com.vokalab.app.ui.theme.HardwareDisplayMagenta
+import com.vokalab.app.ui.theme.HardwareDisplayCream
 import com.vokalab.app.ui.theme.HardwareDisplayMuted
-import com.vokalab.app.ui.theme.HardwareDisplayViolet
-import com.vokalab.app.ui.theme.NeonCyan
-import com.vokalab.app.ui.theme.NeonMagenta
-import com.vokalab.app.ui.theme.NeonViolet
+import com.vokalab.app.ui.theme.HardwareDisplayStone
 import com.vokalab.app.ui.theme.StudioMonoFont
+import com.vokalab.app.ui.theme.VoidBlack
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.PI
@@ -98,9 +95,9 @@ fun TapBpmScreen(
 
     val ledColor by animateColorAsState(
         targetValue = if (pulseActive) {
-            HardwareDisplayMagenta
+            HardwareDisplayCream
         } else {
-            HardwareDisplayCyan.copy(alpha = if (snapshot.bpm > 0) 0.95f else 0.25f)
+            HardwareDisplayStone.copy(alpha = if (snapshot.bpm > 0) 0.85f else 0.25f)
         },
         label = "beatLedColor"
     )
@@ -111,13 +108,6 @@ fun TapBpmScreen(
             pulseActive = false
         }
     }
-
-    val neonPadGradient = Brush.linearGradient(
-        colors = listOf(NeonViolet, NeonCyan)
-    )
-    val neonRingGradient = Brush.linearGradient(
-        colors = listOf(NeonMagenta.copy(alpha = 0.7f), NeonViolet.copy(alpha = 0.8f), NeonCyan.copy(alpha = 0.8f))
-    )
 
     Scaffold(
         topBar = {
@@ -132,7 +122,7 @@ fun TapBpmScreen(
                             Text(
                                 text = "STÜDYO TEMPO ÖLÇER",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     },
@@ -155,7 +145,7 @@ fun TapBpmScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // Neon OLED BPM Ekranı
+            // Siyah-Krem Analog Monitör Paneli
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -191,7 +181,7 @@ fun TapBpmScreen(
                             text = snapshot.tempoLabel.uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = StudioMonoFont,
-                            color = HardwareDisplayViolet
+                            color = HardwareDisplayStone
                         )
                     }
 
@@ -208,7 +198,7 @@ fun TapBpmScreen(
                             lineHeight = 70.sp,
                             fontFamily = StudioMonoFont,
                             fontWeight = FontWeight.Bold,
-                            color = HardwareDisplayCyan
+                            color = HardwareDisplayCream
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
@@ -222,25 +212,20 @@ fun TapBpmScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 8 segmentli neon spektrum penceresi
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         val filled = snapshot.tapCount.coerceAtMost(8)
                         repeat(8) { index ->
-                            val segColor = when {
-                                index >= filled -> HardwareDisplayBorder
-                                index < 3 -> HardwareDisplayCyan
-                                index < 6 -> HardwareDisplayViolet
-                                else -> HardwareDisplayMagenta
-                            }
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(5.dp)
                                     .clip(RoundedCornerShape(3.dp))
-                                    .background(segColor)
+                                    .background(
+                                        if (index < filled) HardwareDisplayCream else HardwareDisplayBorder
+                                    )
                             )
                         }
                     }
@@ -261,28 +246,26 @@ fun TapBpmScreen(
                 StudioKpiTile(
                     label = "Vuruş",
                     value = snapshot.tapCount.toString(),
-                    accentColor = HardwareDisplayCyan,
+                    accentColor = HardwareDisplayCream,
                     modifier = Modifier.weight(1f)
                 )
                 StudioKpiTile(
                     label = "Aralık",
                     value = if (snapshot.averageIntervalMs > 0L) "${snapshot.averageIntervalMs}ms" else "--",
-                    accentColor = HardwareDisplayViolet,
+                    accentColor = HardwareDisplayCream,
                     modifier = Modifier.weight(1f)
                 )
                 StudioKpiTile(
                     label = "4/4 Ölçü",
                     value = barDurationSec,
-                    accentColor = HardwareDisplayMagenta,
+                    accentColor = HardwareDisplayStone,
                     modifier = Modifier.weight(1f)
                 )
             }
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Kadranlı Neon Dokunma Pedi
-            val tickIdleColor = MaterialTheme.colorScheme.outline
-
+            // Kadranlı Sıcak Krem Dokunma Pedi
             Box(
                 modifier = Modifier
                     .size(248.dp)
@@ -307,10 +290,10 @@ fun TapBpmScreen(
                             y = center.y + (outerRadius * sin(angleRad)).toFloat()
                         )
                         val tickColor = when {
-                            pulseActive && isMajor -> HardwareDisplayCyan
-                            pulseActive -> HardwareDisplayViolet
-                            isMajor -> HardwareDisplayViolet.copy(alpha = 0.65f)
-                            else -> tickIdleColor
+                            pulseActive && isMajor -> HardwareDisplayCream
+                            pulseActive -> HardwareDisplayStone
+                            isMajor -> HardwareDisplayStone
+                            else -> CreamDim
                         }
                         drawLine(
                             color = tickColor,
@@ -326,8 +309,8 @@ fun TapBpmScreen(
                     modifier = Modifier
                         .size(192.dp)
                         .clip(CircleShape)
-                        .background(neonPadGradient)
-                        .border(3.dp, neonRingGradient, CircleShape)
+                        .background(CreamPrimary)
+                        .border(4.dp, HardwareDisplayBorder, CircleShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -344,13 +327,13 @@ fun TapBpmScreen(
                             fontSize = 32.sp,
                             fontFamily = StudioMonoFont,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = VoidBlack
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "RİTME DOKUN",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.9f)
+                            color = VoidBlack.copy(alpha = 0.72f)
                         )
                     }
                 }
