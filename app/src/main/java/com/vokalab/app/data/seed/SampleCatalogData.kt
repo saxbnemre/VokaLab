@@ -15,7 +15,7 @@ object SampleCatalogData {
             priceTry = 13490.0,
             stock = 8,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_56/561426/18111440_800.jpg"),
             createdAt = now - 12_000L,
             updatedAt = now - 12_000L
         ),
@@ -27,7 +27,7 @@ object SampleCatalogData {
             priceTry = 5450.0,
             stock = 14,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_18/186943/21772985_800.jpg"),
             createdAt = now - 11_000L,
             updatedAt = now - 11_000L
         ),
@@ -39,7 +39,7 @@ object SampleCatalogData {
             priceTry = 19850.0,
             stock = 5,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb//bdbmagic/pics/prod/129929.jpg"),
             createdAt = now - 10_000L,
             updatedAt = now - 10_000L
         ),
@@ -51,7 +51,7 @@ object SampleCatalogData {
             priceTry = 9750.0,
             stock = 11,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb//bdbmagic/pics/prod/566684.jpg"),
             createdAt = now - 9_000L,
             updatedAt = now - 9_000L
         ),
@@ -63,7 +63,7 @@ object SampleCatalogData {
             priceTry = 8990.0,
             stock = 7,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_52/529059/16687249_800.jpg"),
             createdAt = now - 8_000L,
             updatedAt = now - 8_000L
         ),
@@ -75,7 +75,7 @@ object SampleCatalogData {
             priceTry = 7490.0,
             stock = 9,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_17/174334/18443592_800.jpg"),
             createdAt = now - 7_000L,
             updatedAt = now - 7_000L
         ),
@@ -87,31 +87,31 @@ object SampleCatalogData {
             priceTry = 6890.0,
             stock = 12,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_33/331905/9592876_800.jpg"),
             createdAt = now - 6_000L,
             updatedAt = now - 6_000L
         ),
         Product(
             id = "prod_pop_dual",
-            name = "VokaShield Çift Katmanlı Metal Pop Filtre",
-            description = "Patlayıcı 'p' ve 'b' ünsüzlerini yüksek frekans kaybı olmadan sönümleyen çift katmanlı akışkan metal ızgaralı ve esnek kuğu boyunlu stüdyo pop filtresi.",
+            name = "K&M 23956 Çift Katmanlı Stüdyo Pop Filtre",
+            description = "Patlayıcı 'p' ve 'b' ünsüzlerini yüksek frekans kaybı olmadan sönümleyen çift katmanlı akışkan ızgaralı ve esnek kuğu boyunlu stüdyo pop filtresi.",
             category = ProductCategory.POP_FILTER.displayName,
             priceTry = 890.0,
             stock = 25,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_10/106995/604537_800.jpg"),
             createdAt = now - 5_000L,
             updatedAt = now - 5_000L
         ),
         Product(
             id = "prod_pop_reflexion",
             name = "Akustik Masaüstü Vokal İzolasyon Kalkanı",
-            description = "Yüksek yoğunluklu piramit akustik sünger ve delikli alüminyum gövdeden oluşan 5 panelli vokal kayıt kalkanı; yalıtımsız odalarda oda yankısını belirgin biçimde azaltır.",
+            description = "Yüksek yoğunluklu piramit akustik sünger ve delikli metal gövdeden oluşan vokal kayıt kalkanı; yalıtımsız odalarda oda yankısını belirgin biçimde azaltır.",
             category = ProductCategory.POP_FILTER.displayName,
             priceTry = 2650.0,
             stock = 6,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_41/414828/12536932_800.jpg"),
             createdAt = now - 4_000L,
             updatedAt = now - 4_000L
         ),
@@ -123,7 +123,7 @@ object SampleCatalogData {
             priceTry = 5190.0,
             stock = 10,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_52/529272/16790194_800.jpg"),
             createdAt = now - 3_000L,
             updatedAt = now - 3_000L
         ),
@@ -135,7 +135,7 @@ object SampleCatalogData {
             priceTry = 3290.0,
             stock = 8,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_10/104942/3564815_800.jpg"),
             createdAt = now - 2_000L,
             updatedAt = now - 2_000L
         ),
@@ -147,7 +147,7 @@ object SampleCatalogData {
             priceTry = 1790.0,
             stock = 18,
             isOnSale = true,
-            images = listOf("https://images.unsplash.com/photo-1558098329-a11cff621064?w=640&q=80"),
+            images = listOf("https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_39/398614/11419956_800.jpg"),
             createdAt = now - 1_000L,
             updatedAt = now - 1_000L
         )

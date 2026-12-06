@@ -100,20 +100,38 @@ class ProductRepository(
     }
 
     suspend fun seedSampleProducts(): Result<Int> = runCatching {
-        val existing = productsCollection.get().await().documents.map { it.id }.toSet()
+        val existingDocs = productsCollection.get().await().documents.associateBy { it.id }
         val samples = SampleCatalogData.sampleProducts()
-        var inserted = 0
+        var affected = 0
+        val now = System.currentTimeMillis()
         val batch = firestore.batch()
         for (product in samples) {
-            if (product.id !in existing) {
+            val existingDoc = existingDocs[product.id]
+            if (existingDoc == null) {
                 batch.set(productsCollection.document(product.id), product.toFirestoreMap())
-                inserted++
+                affected++
+            } else {
+                val currentImages = (existingDoc.get("images") as? List<*>)
+                    ?.mapNotNull { it as? String }
+                    .orEmpty()
+                val hasLegacyPlaceholder = currentImages.isEmpty() ||
+                    currentImages.any { it.contains("images.unsplash.com", ignoreCase = true) }
+                if (hasLegacyPlaceholder) {
+                    batch.update(
+                        productsCollection.document(product.id),
+                        mapOf(
+                            "images" to product.images,
+                            "updatedAt" to now
+                        )
+                    )
+                    affected++
+                }
             }
         }
-        if (inserted > 0) {
+        if (affected > 0) {
             batch.commit().await()
         }
-        inserted
+        affected
     }
 
     private fun validateProduct(product: Product) {

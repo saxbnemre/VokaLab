@@ -37,8 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -48,10 +48,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.vokalab.app.ui.theme.HardwareDisplayAmber
 import com.vokalab.app.ui.theme.HardwareDisplayBg
-import com.vokalab.app.ui.theme.HardwareDisplayBorder
-import com.vokalab.app.ui.theme.HardwareDisplayMint
+import com.vokalab.app.ui.theme.HardwareDisplayCyan
+import com.vokalab.app.ui.theme.HardwareDisplayMagenta
+import com.vokalab.app.ui.theme.HardwareDisplayViolet
+import com.vokalab.app.ui.theme.NeonCyan
+import com.vokalab.app.ui.theme.NeonMagenta
+import com.vokalab.app.ui.theme.NeonViolet
+import com.vokalab.app.ui.theme.ProductShowcaseBg
 import com.vokalab.app.ui.theme.StudioMonoFont
 import com.vokalab.app.util.ImageCompressionUtil
 
@@ -110,7 +114,7 @@ fun StudioSectionHeader(
                 text = trailing,
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = StudioMonoFont,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.secondary
             )
         }
     }
@@ -157,12 +161,15 @@ fun StudioBrandMark(
     modifier: Modifier = Modifier,
     size: Dp = 56.dp
 ) {
+    val neonBorder = Brush.linearGradient(
+        colors = listOf(NeonViolet, NeonCyan, NeonMagenta)
+    )
     Box(
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(16.dp))
             .background(HardwareDisplayBg)
-            .border(1.dp, HardwareDisplayBorder, RoundedCornerShape(16.dp)),
+            .border(1.5.dp, neonBorder, RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(size * 0.62f)) {
@@ -170,19 +177,21 @@ fun StudioBrandMark(
             val h = this.size.height
             val centerY = h / 2f
             val barWidth = w * 0.11f
-            val heights = listOf(0.30f, 0.62f, 0.92f, 0.56f, 0.34f)
+            val heights = listOf(0.32f, 0.66f, 0.94f, 0.58f, 0.36f)
             val gap = (w - barWidth * heights.size) / (heights.size - 1)
+            val barColors = listOf(
+                HardwareDisplayCyan,
+                HardwareDisplayViolet,
+                HardwareDisplayMagenta,
+                HardwareDisplayViolet,
+                HardwareDisplayCyan
+            )
 
             heights.forEachIndexed { idx, ratio ->
                 val barHeight = h * ratio
                 val x = idx * (barWidth + gap)
-                val color = when (idx) {
-                    2 -> HardwareDisplayAmber
-                    1, 3 -> Color(0xFFE7E2D8)
-                    else -> HardwareDisplayMint
-                }
                 drawRoundRect(
-                    color = color,
+                    color = barColors[idx],
                     topLeft = Offset(x, centerY - barHeight / 2f),
                     size = Size(barWidth, barHeight),
                     cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
@@ -213,7 +222,7 @@ fun StudioInlineAlert(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = container,
-        border = BorderStroke(1.dp, content.copy(alpha = 0.22f))
+        border = BorderStroke(1.dp, content.copy(alpha = 0.28f))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -241,9 +250,10 @@ fun ProductImage(
     source: String?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop
+    contentScale: ContentScale = ContentScale.Fit
 ) {
     val context = LocalContext.current
+    val isRemotePackshot = !source.isNullOrBlank() && !source.startsWith("data:image")
     val imageModel = remember(source) {
         when {
             source.isNullOrBlank() -> null
@@ -255,17 +265,28 @@ fun ProductImage(
     if (imageModel == null) {
         ProductImagePlaceholder(modifier = modifier)
     } else {
-        SubcomposeAsyncImage(
-            model = ImageRequest.Builder(context)
-                .data(imageModel)
-                .crossfade(true)
-                .build(),
-            contentDescription = contentDescription,
-            contentScale = contentScale,
-            modifier = modifier,
-            loading = { ProductImagePlaceholder(modifier = Modifier.fillMaxSize(), isLoading = true) },
-            error = { ProductImagePlaceholder(modifier = Modifier.fillMaxSize()) }
-        )
+        val stageBg = if (isRemotePackshot) ProductShowcaseBg else MaterialTheme.colorScheme.surfaceVariant
+        val effectiveScale = if (isRemotePackshot) contentScale else ContentScale.Crop
+        val innerPad = if (isRemotePackshot) 6.dp else 0.dp
+
+        Box(
+            modifier = modifier.background(stageBg),
+            contentAlignment = Alignment.Center
+        ) {
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(imageModel)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = contentDescription,
+                contentScale = effectiveScale,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPad),
+                loading = { ProductImagePlaceholder(modifier = Modifier.fillMaxSize(), isLoading = true) },
+                error = { ProductImagePlaceholder(modifier = Modifier.fillMaxSize()) }
+            )
+        }
     }
 }
 
@@ -281,13 +302,14 @@ private fun ProductImagePlaceholder(
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
-                strokeWidth = 2.dp
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.secondary
             )
         } else {
             Icon(
                 imageVector = Icons.Rounded.Mic,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -306,7 +328,7 @@ fun StatusPill(
         modifier = modifier,
         color = containerColor,
         shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.16f))
+        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.25f))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -352,14 +374,15 @@ fun VokaLabBrandHeader(
             Spacer(modifier = Modifier.width(8.dp))
             Surface(
                 shape = RoundedCornerShape(6.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.35f))
             ) {
                 Text(
                     text = "STUDIO",
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = StudioMonoFont,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    color = NeonCyan,
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                 )
             }
         }
@@ -374,38 +397,6 @@ fun VokaLabBrandHeader(
 }
 
 @Composable
-fun StudioWaveformDivider(modifier: Modifier = Modifier) {
-    val lineColor = MaterialTheme.colorScheme.outline
-    val accentColor = MaterialTheme.colorScheme.primary
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(10.dp)
-    ) {
-        val midY = size.height / 2f
-        drawLine(
-            color = lineColor,
-            start = Offset(0f, midY),
-            end = Offset(size.width * 0.42f, midY),
-            strokeWidth = 1.dp.toPx()
-        )
-        drawLine(
-            color = accentColor,
-            start = Offset(size.width * 0.45f, midY),
-            end = Offset(size.width * 0.55f, midY),
-            strokeWidth = 2.dp.toPx(),
-            cap = StrokeCap.Round
-        )
-        drawLine(
-            color = lineColor,
-            start = Offset(size.width * 0.58f, midY),
-            end = Offset(size.width, midY),
-            strokeWidth = 1.dp.toPx()
-        )
-    }
-}
-
-@Composable
 fun LoadingView(
     message: String = "Yükleniyor...",
     modifier: Modifier = Modifier
@@ -415,7 +406,11 @@ fun LoadingView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        CircularProgressIndicator(strokeWidth = 2.5.dp, modifier = Modifier.size(32.dp))
+        CircularProgressIndicator(
+            strokeWidth = 2.5.dp,
+            modifier = Modifier.size(32.dp),
+            color = MaterialTheme.colorScheme.secondary
+        )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = message,
@@ -452,7 +447,7 @@ fun EmptyStateView(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(30.dp)
             )
         }

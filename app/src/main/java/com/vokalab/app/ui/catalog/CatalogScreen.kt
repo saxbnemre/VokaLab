@@ -311,7 +311,7 @@ private fun ProductCatalogCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontFamily = StudioMonoFont,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.secondary,
                         maxLines = 1,
                         modifier = Modifier.weight(1f)
                     )

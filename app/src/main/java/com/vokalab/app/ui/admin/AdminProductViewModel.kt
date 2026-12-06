@@ -156,9 +156,9 @@ class AdminProductViewModel(
             productRepository.seedSampleProducts().fold(
                 onSuccess = { addedCount ->
                     val text = if (addedCount > 0) {
-                        "$addedCount adet örnek stüdyo ekipmanı eklendi."
+                        "$addedCount adet örnek stüdyo ekipmanı eklendi / görselleri güncellendi."
                     } else {
-                        "Tüm örnek ürünler veritabanında zaten mevcut."
+                        "Tüm örnek ürünler ve görseller güncel durumda."
                     }
                     actionState.update { it.copy(isBusy = false, message = text) }
                 },

@@ -34,8 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.vokalab.app.ui.theme.HardwareDisplayAmber
 import com.vokalab.app.ui.theme.HardwareDisplayBg
+import com.vokalab.app.ui.theme.HardwareDisplayCyan
+import com.vokalab.app.ui.theme.HardwareDisplayViolet
 import com.vokalab.app.ui.theme.StudioMonoFont
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -237,12 +238,12 @@ private fun UserShell(
                             text = "ADMİN · KULLANICI GÖRÜNÜMÜ",
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = StudioMonoFont,
-                            color = HardwareDisplayAmber
+                            color = HardwareDisplayViolet
                         )
                         TextButton(onClick = onReturnToAdmin) {
                             Text(
                                 text = "Panele Dön",
-                                color = HardwareDisplayAmber,
+                                color = HardwareDisplayCyan,
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -435,12 +436,12 @@ private fun AdminShell(
                             text = "VOKALAB · ADMİN PANELİ",
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = StudioMonoFont,
-                            color = HardwareDisplayAmber
+                            color = HardwareDisplayViolet
                         )
                         TextButton(onClick = onSwitchToUserPreview) {
                             Text(
                                 text = "Mağaza Görünümü",
-                                color = HardwareDisplayAmber,
+                                color = HardwareDisplayCyan,
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }

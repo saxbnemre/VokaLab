@@ -38,10 +38,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.vokalab.app.ui.components.StudioCard
 import com.vokalab.app.ui.components.StudioSectionHeader
-import com.vokalab.app.ui.theme.HardwareDisplayAmber
 import com.vokalab.app.ui.theme.HardwareDisplayBg
 import com.vokalab.app.ui.theme.HardwareDisplayBorder
-import com.vokalab.app.ui.theme.HardwareDisplayMint
+import com.vokalab.app.ui.theme.HardwareDisplayCyan
+import com.vokalab.app.ui.theme.HardwareDisplayMagenta
+import com.vokalab.app.ui.theme.HardwareDisplayViolet
 import com.vokalab.app.ui.theme.StudioMonoFont
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,7 +87,7 @@ fun ToolsHubScreen(
             RackToolCard(
                 moduleCode = "MOD 01 · YEREL",
                 icon = Icons.Rounded.TouchApp,
-                iconTint = HardwareDisplayAmber,
+                iconTint = HardwareDisplayCyan,
                 title = "Tap BPM — Tempo Ölçer",
                 description = "Ritme dokunarak anlık BPM, vuruş aralığı (ms), 4/4 ölçü süresi ve klasik tempo sınıfını ölç.",
                 onClick = onOpenTapBpm
@@ -95,7 +96,7 @@ fun ToolsHubScreen(
             RackToolCard(
                 moduleCode = "MOD 02 · MUSICBRAINZ API",
                 icon = Icons.Rounded.LibraryMusic,
-                iconTint = HardwareDisplayMint,
+                iconTint = HardwareDisplayViolet,
                 title = "Müzik Keşfi",
                 description = "Sanatçı ve kayıt veritabanında arama yap; süre, albüm, aktif dönem ve tür etiketlerini incele.",
                 onClick = onOpenMusicDiscovery
@@ -104,7 +105,7 @@ fun ToolsHubScreen(
             RackToolCard(
                 moduleCode = "MOD 03 · FRANKFURTER API",
                 icon = Icons.Rounded.CurrencyExchange,
-                iconTint = MaterialTheme.colorScheme.primary,
+                iconTint = HardwareDisplayMagenta,
                 title = "Kur Karşılaştırma",
                 description = "Mağaza ekipmanlarının güncel USD, EUR, GBP, CHF ve JPY karşılıklarını canlı kurlarla gör.",
                 onClick = onOpenCurrencyCompare
