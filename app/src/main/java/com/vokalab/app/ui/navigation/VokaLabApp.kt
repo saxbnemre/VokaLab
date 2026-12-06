@@ -75,8 +75,8 @@ import com.vokalab.app.ui.profile.ProfileScreen
 import com.vokalab.app.ui.profile.ProfileViewModel
 import com.vokalab.app.ui.tools.CurrencyCompareScreen
 import com.vokalab.app.ui.tools.CurrencyCompareViewModel
-import com.vokalab.app.ui.tools.MusicDiscoveryScreen
-import com.vokalab.app.ui.tools.MusicDiscoveryViewModel
+import com.vokalab.app.ui.tools.ReferenceTrackScreen
+import com.vokalab.app.ui.tools.ReferenceTrackViewModel
 import com.vokalab.app.ui.tools.TapBpmScreen
 import com.vokalab.app.ui.tools.TapBpmViewModel
 import com.vokalab.app.ui.tools.ToolsHubScreen
@@ -330,11 +330,11 @@ private fun UserShell(
                 )
             }
             composable(Routes.USER_MUSIC_DISCOVERY) {
-                val musicViewModel: MusicDiscoveryViewModel = viewModel(
-                    factory = MusicDiscoveryViewModel.factory(container.musicBrainzRepository)
+                val referenceViewModel: ReferenceTrackViewModel = viewModel(
+                    factory = ReferenceTrackViewModel.factory(container.deezerRepository)
                 )
-                MusicDiscoveryScreen(
-                    viewModel = musicViewModel,
+                ReferenceTrackScreen(
+                    viewModel = referenceViewModel,
                     onBack = { navController.popBackStack() }
                 )
             }

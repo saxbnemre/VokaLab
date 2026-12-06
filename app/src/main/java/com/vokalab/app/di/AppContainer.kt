@@ -2,13 +2,12 @@ package com.vokalab.app.di
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.vokalab.app.data.remote.DeezerApi
 import com.vokalab.app.data.remote.FrankfurterApi
-import com.vokalab.app.data.remote.MusicBrainzApi
-import com.vokalab.app.data.remote.MusicBrainzInterceptor
 import com.vokalab.app.data.repository.AuthRepository
 import com.vokalab.app.data.repository.CartRepository
 import com.vokalab.app.data.repository.CurrencyRepository
-import com.vokalab.app.data.repository.MusicBrainzRepository
+import com.vokalab.app.data.repository.DeezerRepository
 import com.vokalab.app.data.repository.OrderRepository
 import com.vokalab.app.data.repository.ProductRepository
 import com.vokalab.app.data.repository.UserManagementRepository
@@ -21,34 +20,26 @@ class AppContainer {
     private val firebaseAuth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
     private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
-    private val musicBrainzClient: OkHttpClient by lazy {
+    private val defaultHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .addInterceptor(MusicBrainzInterceptor())
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .build()
     }
 
-    private val frankfurterClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .build()
-    }
-
-    private val musicBrainzApi: MusicBrainzApi by lazy {
+    private val deezerApi: DeezerApi by lazy {
         Retrofit.Builder()
-            .baseUrl("https://musicbrainz.org/ws/2/")
-            .client(musicBrainzClient)
+            .baseUrl("https://api.deezer.com/")
+            .client(defaultHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(MusicBrainzApi::class.java)
+            .create(DeezerApi::class.java)
     }
 
     private val frankfurterApi: FrankfurterApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://api.frankfurter.dev/")
-            .client(frankfurterClient)
+            .client(defaultHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(FrankfurterApi::class.java)
@@ -74,8 +65,8 @@ class AppContainer {
         UserManagementRepository(firestore)
     }
 
-    val musicBrainzRepository: MusicBrainzRepository by lazy {
-        MusicBrainzRepository(musicBrainzApi)
+    val deezerRepository: DeezerRepository by lazy {
+        DeezerRepository(deezerApi)
     }
 
     val currencyRepository: CurrencyRepository by lazy {

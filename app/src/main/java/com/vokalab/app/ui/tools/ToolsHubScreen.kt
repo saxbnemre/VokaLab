@@ -93,11 +93,11 @@ fun ToolsHubScreen(
             )
 
             RackToolCard(
-                moduleCode = "MOD 02 · MUSICBRAINZ API",
+                moduleCode = "MOD 02 · DEEZER API",
                 icon = Icons.Rounded.LibraryMusic,
                 iconTint = HardwareDisplayCream,
-                title = "Müzik Keşfi",
-                description = "Sanatçı ve kayıt veritabanında arama yap; süre, albüm, aktif dönem ve tür etiketlerini incele.",
+                title = "Referans Parça & BPM",
+                description = "Şarkı ara, 30 saniyelik ses kaydını canlı dinle; parçanın BPM ve mastering gain (dB) değerlerini incele.",
                 onClick = onOpenMusicDiscovery
             )
 
