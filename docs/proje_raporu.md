@@ -6,7 +6,7 @@
 - **Öğrenci Adı Soyadı:** Emre Geyikçioğlu  
 - **Öğrenci Numarası:** 231307079  
 - **GitHub Deposu:** https://github.com/saxbnemre/VokaLab  
-- **Proje Dosyaları Paylaşım Bağlantısı (Drive / OneDrive):** `[HERKESE AÇIK PAYLAŞIM LİNKİ EKLENECEK]`
+- **Proje Dosyaları Paylaşım Bağlantısı (Google Drive):** https://drive.google.com/drive/folders/1ZyvEd6rYOvPe9Ivo45DidaibjPsQi4PO?usp=sharing
 
 ---
 
