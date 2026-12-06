@@ -63,7 +63,9 @@ import com.vokalab.app.util.Formatters
 @Composable
 fun ProfileScreen(
     user: User,
-    viewModel: ProfileViewModel
+    viewModel: ProfileViewModel,
+    isAdminPreviewMode: Boolean = false,
+    onToggleAdminViewMode: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -180,6 +182,48 @@ fun ProfileScreen(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontFamily = StudioMonoFont,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Admin için Görünüm Modu Geçiş Kartı (yalnızca ADMIN rolünde görünür)
+            if (user.role == UserRole.ADMIN && onToggleAdminViewMode != null) {
+                StudioCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 16.dp,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        StudioSectionHeader(
+                            label = "Yönetici Görünüm Modu",
+                            trailing = if (isAdminPreviewMode) "KULLANICI MODU" else "ADMİN PANELİ"
+                        )
+                        Text(
+                            text = if (isAdminPreviewMode) {
+                                "Şu an mağaza ve müzik araçlarını kullanıcı gözüyle görüntülüyorsunuz."
+                            } else {
+                                "Oturumu kapatmadan mağaza, sepet ve müzik araçları görünümüne geçebilirsiniz."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = onToggleAdminViewMode,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                if (isAdminPreviewMode) {
+                                    "Admin Paneline Dön"
+                                } else {
+                                    "Kullanıcı / Mağaza Görünümüne Geç"
+                                }
                             )
                         }
                     }

@@ -1,7 +1,11 @@
 package com.vokalab.app.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Group
@@ -18,12 +22,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.unit.dp
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.vokalab.app.ui.theme.HardwareDisplayAmber
+import com.vokalab.app.ui.theme.HardwareDisplayBg
+import com.vokalab.app.ui.theme.StudioMonoFont
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -92,7 +105,23 @@ fun VokaLabApp(container: AppContainer) {
         }
         is SessionState.Authenticated -> {
             when (session.user.role) {
-                UserRole.ADMIN -> AdminShell(user = session.user, container = container)
+                UserRole.ADMIN -> {
+                    var previewAsUser by rememberSaveable(session.user.uid) { mutableStateOf(false) }
+                    if (previewAsUser) {
+                        UserShell(
+                            user = session.user,
+                            container = container,
+                            isAdminPreviewMode = true,
+                            onReturnToAdmin = { previewAsUser = false }
+                        )
+                    } else {
+                        AdminShell(
+                            user = session.user,
+                            container = container,
+                            onSwitchToUserPreview = { previewAsUser = true }
+                        )
+                    }
+                }
                 UserRole.USER -> UserShell(user = session.user, container = container)
             }
         }
@@ -134,7 +163,9 @@ private fun AuthNavFlow(
 @Composable
 private fun UserShell(
     user: User,
-    container: AppContainer
+    container: AppContainer,
+    isAdminPreviewMode: Boolean = false,
+    onReturnToAdmin: (() -> Unit)? = null
 ) {
     val navController = rememberNavController()
 
@@ -188,6 +219,37 @@ private fun UserShell(
     }
 
     Scaffold(
+        topBar = {
+            if (isAdminPreviewMode && onReturnToAdmin != null) {
+                Surface(
+                    color = HardwareDisplayBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "ADMİN · KULLANICI GÖRÜNÜMÜ",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = StudioMonoFont,
+                            color = HardwareDisplayAmber
+                        )
+                        TextButton(onClick = onReturnToAdmin) {
+                            Text(
+                                text = "Panele Dön",
+                                color = HardwareDisplayAmber,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
+        },
         bottomBar = {
             if (showBottomBar) {
                 Column {
@@ -302,7 +364,12 @@ private fun UserShell(
                 )
             }
             composable(Routes.USER_PROFILE) {
-                ProfileScreen(user = user, viewModel = profileViewModel)
+                ProfileScreen(
+                    user = user,
+                    viewModel = profileViewModel,
+                    isAdminPreviewMode = isAdminPreviewMode,
+                    onToggleAdminViewMode = onReturnToAdmin
+                )
             }
         }
     }
@@ -311,7 +378,8 @@ private fun UserShell(
 @Composable
 private fun AdminShell(
     user: User,
-    container: AppContainer
+    container: AppContainer,
+    onSwitchToUserPreview: () -> Unit
 ) {
     val navController = rememberNavController()
 
@@ -349,6 +417,37 @@ private fun AdminShell(
     }
 
     Scaffold(
+        topBar = {
+            if (showBottomBar) {
+                Surface(
+                    color = HardwareDisplayBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "VOKALAB · ADMİN PANELİ",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = StudioMonoFont,
+                            color = HardwareDisplayAmber
+                        )
+                        TextButton(onClick = onSwitchToUserPreview) {
+                            Text(
+                                text = "Mağaza Görünümü",
+                                color = HardwareDisplayAmber,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
+        },
         bottomBar = {
             if (showBottomBar) {
                 Column {
@@ -431,7 +530,12 @@ private fun AdminShell(
                 AdminOrderListScreen(viewModel = adminOrderViewModel)
             }
             composable(Routes.ADMIN_PROFILE) {
-                ProfileScreen(user = user, viewModel = profileViewModel)
+                ProfileScreen(
+                    user = user,
+                    viewModel = profileViewModel,
+                    isAdminPreviewMode = false,
+                    onToggleAdminViewMode = onSwitchToUserPreview
+                )
             }
         }
     }
