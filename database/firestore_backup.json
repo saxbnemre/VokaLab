@@ -1,0 +1,325 @@
+{
+  "meta": {
+    "project": "vokalab-b24cf",
+    "exportedAt": "2026-12-06T17:40:00.000Z",
+    "format": "firestore-json-export-v1"
+  },
+  "collections": {
+    "products": {
+      "prod_mic_nt1": {
+        "name": "Rode NT1 5th Gen Condenser Mikrofon",
+        "description": "Ultra düşük kendi gürültü seviyesine (4 dBA) sahip geniş diyaframlı stüdyo vokal mikrofonu. XLR ve 32-bit float USB-C çift çıkışlıdır, shock mount ve pop filtre dahildir.",
+        "category": "Mikrofon",
+        "priceTry": 13490,
+        "stock": 8,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_56/561426/18111440_800.jpg"
+        ],
+        "createdAt": 1796560000000,
+        "updatedAt": 1796560000000
+      },
+      "prod_mic_at2020": {
+        "name": "Audio-Technica AT2020 Cardioid Mikrofon",
+        "description": "Ev stüdyoları için fiyat/performans standardı belirleyen kardioid kondenser mikrofon. Yüksek SPL dayanımı ve temiz orta frekans tepkisi ile vokal ve akustik kayıtlar için idealdir.",
+        "category": "Mikrofon",
+        "priceTry": 5450,
+        "stock": 14,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_18/186943/21772985_800.jpg"
+        ],
+        "createdAt": 1796560001000,
+        "updatedAt": 1796560001000
+      },
+      "prod_mic_sm7b": {
+        "name": "Shure SM7B Dinamik Vokal Mikrofonu",
+        "description": "Yayın, podcast ve güçlü vokal kayıtları için efsanevi dinamik mikrofon. Dahili hava süspansiyonlu şok izolasyonu ve elektromanyetik uğultu kalkanı ile temiz kayıt sunar.",
+        "category": "Mikrofon",
+        "priceTry": 19850,
+        "stock": 5,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb//bdbmagic/pics/prod/129929.jpg"
+        ],
+        "createdAt": 1796560002000,
+        "updatedAt": 1796560002000
+      },
+      "prod_if_scarlett": {
+        "name": "Focusrite Scarlett 2i2 4th Gen Ses Kartı",
+        "description": "69 dB kazanç sunan 2 adet 4. nesil mikrofon preamfisi, Auto Gain ve Clip Safe koruma özellikleriyle ev stüdyosunda zahmetsiz 24-bit/192kHz kayıt sağlar.",
+        "category": "Ses Kartı",
+        "priceTry": 9750,
+        "stock": 11,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb//bdbmagic/pics/prod/566684.jpg"
+        ],
+        "createdAt": 1796560003000,
+        "updatedAt": 1796560003000
+      },
+      "prod_if_volt2": {
+        "name": "Universal Audio Volt 2 USB-C Ses Kartı",
+        "description": "Klasik 610 tüplü preamfi karakterini simüle eden Vintage Mic Preamp modu ile vokallere analog sıcaklık katan 2 giriş / 2 çıkışlı profesyonel USB-C ses kartı.",
+        "category": "Ses Kartı",
+        "priceTry": 8990,
+        "stock": 7,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_52/529059/16687249_800.jpg"
+        ],
+        "createdAt": 1796560004000,
+        "updatedAt": 1796560004000
+      },
+      "prod_hp_dt770": {
+        "name": "Beyerdynamic DT 770 Pro 80 Ohm Kulaklık",
+        "description": "Kapalı arka (closed-back) tasarımı sayesinde vokal kaydı sırasında kulaklıktan mikrofona ses sızmasını minimuma indiren konforlu stüdyo referans kulaklığı.",
+        "category": "Kulaklık",
+        "priceTry": 7490,
+        "stock": 9,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_17/174334/18443592_800.jpg"
+        ],
+        "createdAt": 1796560005000,
+        "updatedAt": 1796560005000
+      },
+      "prod_hp_m50x": {
+        "name": "Audio-Technica ATH-M50x Stüdyo Kulaklığı",
+        "description": "45 mm neodim sürücüleri, 90 derece dönebilen kulak kapsülleri ve çıkarılabilir kablo seçenekleriyle hem kayıt hem miks aşamaları için dengeli referans kulaklık.",
+        "category": "Kulaklık",
+        "priceTry": 6890,
+        "stock": 12,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_33/331905/9592876_800.jpg"
+        ],
+        "createdAt": 1796560006000,
+        "updatedAt": 1796560006000
+      },
+      "prod_pop_dual": {
+        "name": "K&M 23956 Çift Katmanlı Stüdyo Pop Filtre",
+        "description": "Patlayıcı 'p' ve 'b' ünsüzlerini yüksek frekans kaybı olmadan sönümleyen çift katmanlı akışkan ızgaralı ve esnek kuğu boyunlu stüdyo pop filtresi.",
+        "category": "Pop Filtre",
+        "priceTry": 890,
+        "stock": 25,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_10/106995/604537_800.jpg"
+        ],
+        "createdAt": 1796560007000,
+        "updatedAt": 1796560007000
+      },
+      "prod_pop_reflexion": {
+        "name": "Akustik Masaüstü Vokal İzolasyon Kalkanı",
+        "description": "Yüksek yoğunluklu piramit akustik sünger ve delikli metal gövdeden oluşan vokal kayıt kalkanı; yalıtımsız odalarda oda yankısını belirgin biçimde azaltır.",
+        "category": "Pop Filtre",
+        "priceTry": 2650,
+        "stock": 6,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_41/414828/12536932_800.jpg"
+        ],
+        "createdAt": 1796560008000,
+        "updatedAt": 1796560008000
+      },
+      "prod_stand_psa1": {
+        "name": "Rode PSA1+ Profesyonel Masaüstü Boom Kol",
+        "description": "Ağır dinamik ve kondenser mikrofonları sessiz ve sarsıntısız taşıyan paralel yaylı stüdyo kolu. Dahili kablo kanalı ve 360 derece dönüş kabiliyeti sunar.",
+        "category": "Mikrofon Standı",
+        "priceTry": 5190,
+        "stock": 10,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_52/529272/16790194_800.jpg"
+        ],
+        "createdAt": 1796560009000,
+        "updatedAt": 1796560009000
+      },
+      "prod_stand_tripod": {
+        "name": "K&M 210/9 Teleskopik Tripod Mikrofon Standı",
+        "description": "Ayakta vokal ve enstrüman kayıtları için döküm tabanlı, titreşim emici kauçuk ayaklı ve kilitlenebilir teleskopik bom kollu Alman üretimi sağlam mikrofon sehpası.",
+        "category": "Mikrofon Standı",
+        "priceTry": 3290,
+        "stock": 8,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_10/104942/3564815_800.jpg"
+        ],
+        "createdAt": 1796560010000,
+        "updatedAt": 1796560010000
+      },
+      "prod_cable_mogami": {
+        "name": "Mogami Gold Studio 3m Neutrik XLR Kablo",
+        "description": "Dört iletkenli (quad) bakır örgü ekranlaması ve altın kaplamalı Neutrik konnektörleri ile RF/EMI parazitlerini engelleyen stüdyo sınıfı dengeli mikrofon kablosu.",
+        "category": "Kablo ve Aksesuar",
+        "priceTry": 1790,
+        "stock": 18,
+        "isOnSale": true,
+        "images": [
+          "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_39/398614/11419956_800.jpg"
+        ],
+        "createdAt": 1796560011000,
+        "updatedAt": 1796560011000
+      }
+    },
+    "users": {
+      "demo_user_01": {
+        "uid": "demo_user_01",
+        "firstName": "Emre",
+        "lastName": "Yıkıcıoğlu",
+        "email": "emre.yikicioglu@vokalab.com",
+        "role": "ADMIN",
+        "isActive": true,
+        "createdAt": 1796550000000,
+        "updatedAt": 1796550000000
+      },
+      "demo_user_02": {
+        "uid": "demo_user_02",
+        "firstName": "Selin",
+        "lastName": "Aydın",
+        "email": "selin.aydin@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550010000,
+        "updatedAt": 1796550010000
+      },
+      "demo_user_03": {
+        "uid": "demo_user_03",
+        "firstName": "Kerem",
+        "lastName": "Demir",
+        "email": "kerem.demir@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550020000,
+        "updatedAt": 1796550020000
+      },
+      "demo_user_04": {
+        "uid": "demo_user_04",
+        "firstName": "Zeynep",
+        "lastName": "Kaya",
+        "email": "zeynep.kaya@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550030000,
+        "updatedAt": 1796550030000
+      },
+      "demo_user_05": {
+        "uid": "demo_user_05",
+        "firstName": "Burak",
+        "lastName": "Çelik",
+        "email": "burak.celik@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550040000,
+        "updatedAt": 1796550040000
+      },
+      "demo_user_06": {
+        "uid": "demo_user_06",
+        "firstName": "Defne",
+        "lastName": "Yılmaz",
+        "email": "defne.yilmaz@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550050000,
+        "updatedAt": 1796550050000
+      },
+      "demo_user_07": {
+        "uid": "demo_user_07",
+        "firstName": "Mert",
+        "lastName": "Arslan",
+        "email": "mert.arslan@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550060000,
+        "updatedAt": 1796550060000
+      },
+      "demo_user_08": {
+        "uid": "demo_user_08",
+        "firstName": "Ece",
+        "lastName": "Şahin",
+        "email": "ece.sahin@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550070000,
+        "updatedAt": 1796550070000
+      },
+      "demo_user_09": {
+        "uid": "demo_user_09",
+        "firstName": "Can",
+        "lastName": "Öztürk",
+        "email": "can.ozturk@vokalab.com",
+        "role": "USER",
+        "isActive": false,
+        "createdAt": 1796550080000,
+        "updatedAt": 1796550080000
+      },
+      "demo_user_10": {
+        "uid": "demo_user_10",
+        "firstName": "Deniz",
+        "lastName": "Koç",
+        "email": "deniz.koc@vokalab.com",
+        "role": "USER",
+        "isActive": true,
+        "createdAt": 1796550090000,
+        "updatedAt": 1796550090000
+      }
+    },
+    "orders": {
+      "ord_sample_01": {
+        "userId": "demo_user_02",
+        "userFullName": "Selin Aydın",
+        "userEmail": "selin.aydin@vokalab.com",
+        "shippingAddress": "Kabaoğlu Mah. Baki Komsuoğlu Bulvarı No: 41, İzmit / Kocaeli",
+        "note": "Kayıt stüdyosu teslimatı, 14:00 sonrası uygun.",
+        "totalTry": 14380,
+        "status": "APPROVED",
+        "items": [
+          {
+            "productId": "prod_mic_nt1",
+            "productName": "Rode NT1 5th Gen Condenser Mikrofon",
+            "productImage": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_56/561426/18111440_800.jpg",
+            "unitPriceTry": 13490,
+            "quantity": 1
+          },
+          {
+            "productId": "prod_pop_dual",
+            "productName": "K&M 23956 Çift Katmanlı Stüdyo Pop Filtre",
+            "productImage": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_10/106995/604537_800.jpg",
+            "unitPriceTry": 890,
+            "quantity": 1
+          }
+        ],
+        "createdAt": 1796561000000,
+        "updatedAt": 1796562000000
+      },
+      "ord_sample_02": {
+        "userId": "demo_user_03",
+        "userFullName": "Kerem Demir",
+        "userEmail": "kerem.demir@vokalab.com",
+        "shippingAddress": "Yahyakaptan Mah. Demokrasi Cad. No: 18, İzmit / Kocaeli",
+        "note": "",
+        "totalTry": 17240,
+        "status": "PENDING",
+        "items": [
+          {
+            "productId": "prod_if_scarlett",
+            "productName": "Focusrite Scarlett 2i2 4th Gen Ses Kartı",
+            "productImage": "https://thumbs.static-thomann.de/thumb//bdbmagic/pics/prod/566684.jpg",
+            "unitPriceTry": 9750,
+            "quantity": 1
+          },
+          {
+            "productId": "prod_hp_dt770",
+            "productName": "Beyerdynamic DT 770 Pro 80 Ohm Kulaklık",
+            "productImage": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_17/174334/18443592_800.jpg",
+            "unitPriceTry": 7490,
+            "quantity": 1
+          }
+        ],
+        "createdAt": 1796563000000,
+        "updatedAt": 1796563000000
+      }
+    }
+  }
+}

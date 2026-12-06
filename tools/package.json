@@ -1,0 +1,14 @@
+{
+  "name": "vokalab-firestore-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VokaLab Cloud Firestore JSON yedekleme ve geri yükleme araçları",
+  "scripts": {
+    "export": "node export_firestore.mjs",
+    "restore": "node restore_firestore.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
